@@ -1,0 +1,414 @@
+:root {
+    --bg: #14161a;
+    --bar: #1c1f26;
+    --line: #2a2f38;
+    --text: #dfe3ea;
+    --muted: #8a91a0;
+    --green: #45b26b;
+    --red: #e05252;
+    --amber: #d9a53b;
+    --sidebar-width: 230px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    height: 100%;
+    margin: 0;
+}
+
+body {
+    display: flex;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.4 -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* --- sidebar --- */
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    width: var(--sidebar-width);
+    height: 100%;
+    background: var(--bar);
+    border-right: 1px solid var(--line);
+}
+
+.identity {
+    padding: 16px 14px 14px;
+    border-bottom: 1px solid var(--line);
+}
+
+.identity-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--muted);
+    flex: none;
+}
+
+.dot.on {
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+}
+
+.dot.off {
+    background: var(--muted);
+}
+
+.dot.err {
+    background: var(--red);
+    box-shadow: 0 0 8px var(--red);
+}
+
+.dot.wait {
+    background: var(--amber);
+}
+
+.bot-name {
+    font-size: 15px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.state {
+    margin-top: 4px;
+    color: var(--muted);
+}
+
+.metrics {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.6;
+    white-space: pre-line;
+}
+
+.controls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px;
+    border-bottom: 1px solid var(--line);
+}
+
+.tabs {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 0;
+}
+
+.tab {
+    padding: 10px 14px;
+    border: 0;
+    border-left: 2px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.tab:hover {
+    color: var(--text);
+    background: #22262f;
+}
+
+.tab.is-active {
+    border-left-color: var(--green);
+    background: #22262f;
+    color: var(--text);
+}
+
+/* --- buttons --- */
+
+.btn {
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #252932;
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+    border-color: #3d4350;
+    background: #2d323d;
+}
+
+.btn:disabled {
+    opacity: .4;
+    cursor: default;
+}
+
+.btn-primary:not(:disabled) {
+    border-color: #2f6b45;
+    background: #1f4b31;
+}
+
+.btn-danger:not(:disabled) {
+    border-color: #6b3232;
+    background: #4b2020;
+}
+
+.btn-ghost {
+    background: transparent;
+}
+
+.icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    flex: none;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #252932;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.icon-btn:hover {
+    color: var(--text);
+    background: #2d323d;
+}
+
+.icon-btn.is-on {
+    color: var(--green);
+    border-color: #2f6b45;
+}
+
+.icon-btn svg {
+    fill: currentColor;
+}
+
+/* --- content --- */
+
+.content {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+}
+
+.panel {
+    display: none;
+    flex-direction: column;
+    height: 100%;
+}
+
+.panel.is-active {
+    display: flex;
+}
+
+.terminal-wrap {
+    flex: 1;
+    min-height: 0;
+    padding: 8px 4px 4px 10px;
+}
+
+.xterm {
+    height: 100%;
+}
+
+.footbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: none;
+    padding: 10px 14px;
+    background: var(--bar);
+    border-top: 1px solid var(--line);
+}
+
+.footbar-note {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.footbar .btn {
+    margin-left: auto;
+}
+
+.empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: var(--muted);
+}
+
+/* --- settings --- */
+
+.settings {
+    max-width: 560px;
+    padding: 24px;
+    overflow-y: auto;
+}
+
+.settings h1 {
+    margin: 0 0 20px;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.field {
+    display: block;
+    margin-bottom: 16px;
+}
+
+.field-label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.field-row {
+    display: flex;
+    gap: 8px;
+}
+
+.field-hint {
+    display: block;
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.field input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #14161a;
+    color: var(--text);
+    font: 13px/1.4 Consolas, "Cascadia Mono", monospace;
+}
+
+.field input:focus {
+    outline: none;
+    border-color: #3d4350;
+}
+
+.settings-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.settings-note {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.restart-hint {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 18px;
+    padding: 12px 14px;
+    border: 1px solid #4a4326;
+    border-radius: 6px;
+    background: #2a2618;
+    font-size: 13px;
+}
+
+.restart-hint span {
+    flex: 1;
+}
+
+/* display:flex above would otherwise win over the hidden attribute. */
+.restart-hint[hidden] {
+    display: none;
+}
+
+/* --- toast --- */
+
+.toast {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    max-width: 60vw;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #2b2029;
+    color: var(--text);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity .18s, transform .18s;
+    pointer-events: none;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* On a phone the sidebar becomes a strip above the content instead of a column. */
+@media (max-width: 760px) {
+    body {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        height: auto;
+    }
+
+    .identity,
+    .controls {
+        padding: 12px 14px;
+    }
+
+    .controls {
+        flex-direction: row;
+    }
+
+    .controls .btn {
+        flex: 1;
+    }
+
+    .tabs {
+        flex-direction: row;
+        padding: 0;
+    }
+
+    .tab {
+        flex: 1;
+        border-left: 0;
+        border-bottom: 2px solid transparent;
+        text-align: center;
+    }
+
+    .tab.is-active {
+        border-left: 0;
+        border-bottom-color: var(--green);
+    }
+
+    .content {
+        flex: 1;
+        min-height: 0;
+        height: auto;
+    }
+}
