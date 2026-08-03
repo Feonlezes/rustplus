@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>rustplusplus</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231c1f26'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%2345b26b'/%3E%3C/svg%3E">
+
+    <!-- Every path here is relative on purpose: the panel is proxied under a secret
+         path prefix in production, so absolute paths would 404. -->
+    <link rel="stylesheet" href="vendor/xterm/css/xterm.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="identity">
+            <div class="identity-top">
+                <span class="dot" id="dot"></span>
+                <strong class="bot-name" id="bot-name">rustplusplus</strong>
+            </div>
+            <div class="state" id="state">подключение...</div>
+            <div class="metrics" id="metrics"></div>
+        </div>
+
+        <div class="controls">
+            <!-- One button that flips between starting and stopping the bot. -->
+            <button id="btn-toggle" class="btn btn-primary" disabled>Запустить</button>
+            <button id="btn-restart" class="btn" disabled>Перезапустить</button>
+        </div>
+
+        <nav class="tabs">
+            <button class="tab is-active" data-tab="logs">Логи</button>
+            <button class="tab" data-tab="alerts">Уведомления</button>
+            <button class="tab" data-tab="settings">Настройки</button>
+        </nav>
+    </aside>
+
+    <main class="content">
+        <section class="panel is-active" data-panel="logs">
+            <div class="terminal-wrap" id="terminal"></div>
+            <div class="footbar">
+                <span class="footbar-note" id="log-note"></span>
+                <button id="btn-clear" class="btn btn-ghost" title="Очистить только окно, логи бота не трогаются">Очистить</button>
+            </div>
+        </section>
+
+        <section class="panel" data-panel="alerts">
+            <div class="empty">Уведомлений пока нет</div>
+        </section>
+
+        <section class="panel" data-panel="settings">
+            <form class="settings" id="settings-form" autocomplete="off">
+                <h1>Настройки бота</h1>
+
+                <label class="field">
+                    <span class="field-label">Имя бота</span>
+                    <span class="field-row">
+                        <input type="text" id="f-username" name="username" spellcheck="false" autocomplete="off">
+                    </span>
+                    <span class="field-hint">При запуске бот переименует себя в Discord под это имя</span>
+                </label>
+
+                <label class="field">
+                    <span class="field-label">bot id</span>
+                    <span class="field-row">
+                        <input type="password" id="f-clientId" name="clientId" spellcheck="false" autocomplete="off">
+                        <button type="button" class="icon-btn" data-reveal="f-clientId" title="Показать значение" aria-label="Показать значение">
+                            <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M10 4.5c-4 0-7 3.2-8 5.5 1 2.3 4 5.5 8 5.5s7-3.2 8-5.5c-1-2.3-4-5.5-8-5.5Zm0 9a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Zm0-1.8a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4Z"/></svg>
+                        </button>
+                        <button type="button" class="icon-btn" data-copy="f-clientId" title="Скопировать" aria-label="Скопировать">
+                            <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M7 2.5h7A1.5 1.5 0 0 1 15.5 4v8A1.5 1.5 0 0 1 14 13.5H7A1.5 1.5 0 0 1 5.5 12V4A1.5 1.5 0 0 1 7 2.5Zm0 1.4a.1.1 0 0 0-.1.1v8c0 .06.04.1.1.1h7a.1.1 0 0 0 .1-.1V4a.1.1 0 0 0-.1-.1H7ZM4 6v9.9c0 .06.04.1.1.1H12v1.5H4.1A1.6 1.6 0 0 1 2.5 15.9V6H4Z"/></svg>
+                        </button>
+                    </span>
+                </label>
+
+                <label class="field">
+                    <span class="field-label">bot token</span>
+                    <span class="field-row">
+                        <input type="password" id="f-token" name="token" spellcheck="false" autocomplete="off">
+                        <button type="button" class="icon-btn" data-reveal="f-token" title="Показать значение" aria-label="Показать значение">
+                            <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M10 4.5c-4 0-7 3.2-8 5.5 1 2.3 4 5.5 8 5.5s7-3.2 8-5.5c-1-2.3-4-5.5-8-5.5Zm0 9a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Zm0-1.8a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4Z"/></svg>
+                        </button>
+                        <button type="button" class="icon-btn" data-copy="f-token" title="Скопировать" aria-label="Скопировать">
+                            <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M7 2.5h7A1.5 1.5 0 0 1 15.5 4v8A1.5 1.5 0 0 1 14 13.5H7A1.5 1.5 0 0 1 5.5 12V4A1.5 1.5 0 0 1 7 2.5Zm0 1.4a.1.1 0 0 0-.1.1v8c0 .06.04.1.1.1h7a.1.1 0 0 0 .1-.1V4a.1.1 0 0 0-.1-.1H7ZM4 6v9.9c0 .06.04.1.1.1H12v1.5H4.1A1.6 1.6 0 0 1 2.5 15.9V6H4Z"/></svg>
+                        </button>
+                    </span>
+                </label>
+
+                <div class="settings-actions">
+                    <button type="submit" id="btn-save" class="btn btn-primary" disabled>Сохранить</button>
+                    <button type="button" id="btn-cancel" class="btn" disabled>Отмена</button>
+                    <span class="settings-note" id="settings-note"></span>
+                </div>
+
+                <div class="restart-hint" id="restart-hint" hidden>
+                    <span>Настройки сохранены. Бот работает со старыми значениями, пока не перезапустится.</span>
+                    <button type="button" id="btn-restart-now" class="btn btn-primary">Перезапустить сейчас</button>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="vendor/xterm/lib/xterm.js"></script>
+    <script src="vendor/addon-fit/lib/addon-fit.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
