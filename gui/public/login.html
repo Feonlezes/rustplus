@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>rustplusplus - вход</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231c1f26'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%2345b26b'/%3E%3C/svg%3E">
+
+    <!-- Relative on purpose: the panel is proxied under a secret path prefix in
+         production, so an absolute path would 404. -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-page">
+    <form class="login-box" id="login-form" autocomplete="off">
+        <h1 class="login-title">rustplusplus</h1>
+        <p class="login-lead">Панель управления ботом</p>
+
+        <label class="field">
+            <span class="field-label">Логин</span>
+            <span class="field-row">
+                <input type="text" id="l-username" name="username" spellcheck="false" autocomplete="username" autofocus>
+            </span>
+        </label>
+
+        <label class="field">
+            <span class="field-label">Пароль</span>
+            <span class="field-row">
+                <input type="password" id="l-password" name="password" autocomplete="current-password">
+            </span>
+        </label>
+
+        <div class="login-error" id="login-error" hidden></div>
+
+        <button type="submit" class="btn btn-primary login-submit" id="login-submit">Войти</button>
+    </form>
+
+    <script>
+        /* "/rustplus-panel/login.html" -> "/rustplus-panel/", "/login.html" -> "/" */
+        const BASE = location.pathname.replace(/[^/]*$/, '');
+
+        const form = document.getElementById('login-form');
+        const submit = document.getElementById('login-submit');
+        const error = document.getElementById('login-error');
+
+        function showError(message) {
+            error.textContent = message;
+            error.hidden = false;
+        }
+
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+
+            error.hidden = true;
+            submit.disabled = true;
+
+            try {
+                const res = await fetch(BASE + 'api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: document.getElementById('l-username').value,
+                        password: document.getElementById('l-password').value
+                    })
+                });
+
+                const body = await res.json().catch(() => ({}));
+
+                if (!res.ok) {
+                    showError(body.error || 'Не удалось войти');
+                    submit.disabled = false;
+                    return;
+                }
+
+                location.replace(BASE);
+            }
+            catch (err) {
+                showError(`Панель недоступна: ${err.message}`);
+                submit.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

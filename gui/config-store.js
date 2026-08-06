@@ -7,6 +7,9 @@
     variables to the bot at startup and nothing in the bot needs changing. .env is in
     .gitignore, which keeps the token out of a tracked file.
 
+    readEnv and writeEnv are the generic half of that and are used by gui/auth.js too,
+    which keeps its panel logins in the same file.
+
     Kept dependency-free (fs and path only) because ecosystem.config.js requires this
     module, and that file is also loaded by the pm2 CLI.
 */
@@ -24,7 +27,8 @@ const FIELDS = {
     token: 'RPP_DISCORD_TOKEN'
 };
 
-function parseEnvFile() {
+/* Every key currently in .env. */
+function readEnv() {
     if (!Fs.existsSync(ENV_PATH)) return {};
 
     const result = {};
@@ -55,7 +59,7 @@ function parseEnvFile() {
 /* Effective settings for the panel form: what is in .env, falling back to whatever
    config/index.js resolves to, so the fields are never blank on first open. */
 function readSettings() {
-    const fromFile = parseEnvFile();
+    const fromFile = readEnv();
     const config = require('../config');
 
     const fallback = {
@@ -78,7 +82,7 @@ function readSettings() {
 /* Only what .env actually defines. Keys absent here are left unset so the defaults in
    config/index.js still apply. */
 function getBotEnv() {
-    const fromFile = parseEnvFile();
+    const fromFile = readEnv();
     const env = {};
 
     for (const envKey of Object.values(FIELDS)) {
@@ -115,17 +119,19 @@ function validate(settings) {
     };
 }
 
-/* Rewrites the three managed keys and leaves every other line of .env untouched, so
-   unrelated variables a user put there survive a save from the panel. */
-function writeSettings(settings) {
-    const check = validate(settings);
-
-    if (!check.ok) return check;
-
-    const managed = new Set(Object.values(FIELDS));
+/* Rewrites the given keys in place and leaves every other line of .env untouched, so
+   unrelated variables a user put there survive a save from the panel. Keys that are not
+   in the file yet are appended. */
+function writeEnv(values) {
     const existing = Fs.existsSync(ENV_PATH)
         ? Fs.readFileSync(ENV_PATH, 'utf8').split(/\r?\n/)
         : [];
+
+    /* The file ends with a newline, which splits into a trailing empty element. Dropping
+       it here keeps appended keys from landing after a stray blank line. */
+    while (existing.length > 0 && existing[existing.length - 1].trim() === '') {
+        existing.pop();
+    }
 
     const written = new Set();
     const lines = [];
@@ -134,10 +140,8 @@ function writeSettings(settings) {
         const separator = rawLine.indexOf('=');
         const key = separator === -1 ? null : rawLine.slice(0, separator).trim();
 
-        if (key && managed.has(key)) {
-            const field = Object.keys(FIELDS).find(name => FIELDS[name] === key);
-
-            lines.push(`${key}=${check.values[field]}`);
+        if (key && Object.prototype.hasOwnProperty.call(values, key)) {
+            lines.push(`${key}=${values[key]}`);
             written.add(key);
         }
         else {
@@ -145,10 +149,10 @@ function writeSettings(settings) {
         }
     }
 
-    for (const [field, envKey] of Object.entries(FIELDS)) {
-        if (written.has(envKey)) continue;
+    for (const [key, value] of Object.entries(values)) {
+        if (written.has(key)) continue;
 
-        lines.push(`${envKey}=${check.values[field]}`);
+        lines.push(`${key}=${value}`);
     }
 
     /* Collapse trailing blank lines that accumulate across saves. */
@@ -157,6 +161,20 @@ function writeSettings(settings) {
     }
 
     Fs.writeFileSync(ENV_PATH, lines.join('\n') + '\n', 'utf8');
+}
+
+function writeSettings(settings) {
+    const check = validate(settings);
+
+    if (!check.ok) return check;
+
+    const values = {};
+
+    for (const [field, envKey] of Object.entries(FIELDS)) {
+        values[envKey] = check.values[field];
+    }
+
+    writeEnv(values);
 
     return check;
 }
@@ -164,6 +182,8 @@ function writeSettings(settings) {
 module.exports = {
     ENV_PATH,
     FIELDS,
+    readEnv,
+    writeEnv,
     readSettings,
     getBotEnv,
     validate,

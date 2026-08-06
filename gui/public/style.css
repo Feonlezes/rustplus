@@ -84,6 +84,14 @@ body {
     white-space: nowrap;
 }
 
+.server-name {
+    margin-top: 5px;
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .state {
     margin-top: 4px;
     color: var(--muted);
@@ -104,6 +112,16 @@ body {
     gap: 8px;
     padding: 14px;
     border-bottom: 1px solid var(--line);
+}
+
+.controls-row {
+    display: flex;
+    gap: 8px;
+}
+
+.controls-row .btn {
+    flex: 1;
+    min-width: 0;
 }
 
 .tabs {
@@ -274,6 +292,11 @@ body {
     margin-bottom: 16px;
 }
 
+/* display:block above would otherwise win over the hidden attribute. */
+.field[hidden] {
+    display: none;
+}
+
 .field-label {
     display: block;
     margin-bottom: 6px;
@@ -293,7 +316,9 @@ body {
     font-size: 12px;
 }
 
-.field input {
+.field input,
+.field select,
+.field textarea {
     flex: 1;
     min-width: 0;
     padding: 8px 10px;
@@ -304,9 +329,48 @@ body {
     font: 13px/1.4 Consolas, "Cascadia Mono", monospace;
 }
 
-.field input:focus {
+.field textarea {
+    resize: vertical;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
     outline: none;
     border-color: #3d4350;
+}
+
+/* Two fields on one line, used for ip and port. */
+.field-pair {
+    display: flex;
+    gap: 10px;
+}
+
+.field-pair .field {
+    flex: 1;
+    min-width: 0;
+}
+
+.field-pair .field-narrow {
+    flex: none;
+    width: 120px;
+}
+
+.field-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.field-check input {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    accent-color: var(--green);
+    cursor: pointer;
 }
 
 .settings-actions {
@@ -342,27 +406,217 @@ body {
     display: none;
 }
 
-/* --- toast --- */
+/* --- session --- */
 
-.toast {
-    position: fixed;
-    right: 16px;
-    bottom: 16px;
-    max-width: 60vw;
+.session {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.session-user {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.session .btn {
+    flex: none;
+    padding: 4px 10px;
+    font-size: 12px;
+}
+
+/* --- login --- */
+
+.login-page {
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.login-box {
+    width: 100%;
+    max-width: 320px;
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bar);
+}
+
+.login-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.login-lead {
+    margin: 4px 0 22px;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+.login-error {
+    margin-bottom: 14px;
+    padding: 9px 12px;
+    border: 1px solid #6b3232;
+    border-radius: 6px;
+    background: #2c1a1a;
+    font-size: 13px;
+}
+
+.login-submit {
+    width: 100%;
+    padding: 9px 14px;
+}
+
+/* --- modal --- */
+
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+/* display:flex above would otherwise win over the hidden attribute. */
+.modal[hidden] {
+    display: none;
+}
+
+.modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 9, 12, .65);
+}
+
+.modal-box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 520px;
+    max-height: 100%;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bar);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .5);
+}
+
+.modal-title {
+    flex: none;
+    margin: 0;
+    padding: 18px 22px 14px;
+    border-bottom: 1px solid var(--line);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.modal-body {
+    flex: 1;
+    min-height: 0;
+    padding: 18px 22px 4px;
+    overflow-y: auto;
+}
+
+.modal-lead {
+    margin: 0 0 18px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.modal-empty {
+    padding: 26px 22px;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+.modal-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+    padding: 14px 22px 18px;
+}
+
+/* --- toasts --- */
+
+.toasts {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    /* Above the modal, which is where most error messages come from. */
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    width: min(380px, calc(100vw - 32px));
+    pointer-events: none;
+}
+
+/* Spacing is a margin rather than a gap on the container so it can collapse together with
+   the toast on the way out, which is what makes the ones below slide up. */
+.toast {
+    position: relative;
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 12px 16px 14px;
+    overflow: hidden;
     border: 1px solid var(--line);
     border-radius: 6px;
     background: #2b2029;
     color: var(--text);
+    font-size: 15px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .35);
     opacity: 0;
-    transform: translateY(8px);
-    transition: opacity .18s, transform .18s;
-    pointer-events: none;
+    transform: translateX(24px);
+    transition: opacity .22s ease, transform .22s ease, max-height .22s ease,
+                margin-bottom .22s ease, padding-top .22s ease, padding-bottom .22s ease;
 }
 
-.toast.show {
+.toast.is-in {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateX(0);
+}
+
+/* max-height is set inline from the measured height so the collapse has somewhere to go. */
+.toast.is-out {
+    opacity: 0;
+    transform: translateX(24px);
+    margin-bottom: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+/* Time left before the toast goes away. Sits inside the block, clipped by the rounded
+   corners above, and empties towards the left. */
+.toast-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--green);
+    transform-origin: left center;
+    animation-name: toast-progress;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+}
+
+@keyframes toast-progress {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
 }
 
 /* On a phone the sidebar becomes a strip above the content instead of a column. */
@@ -385,8 +639,13 @@ body {
         flex-direction: row;
     }
 
-    .controls .btn {
+    .controls > .btn,
+    .controls-row {
         flex: 1;
+    }
+
+    .modal {
+        padding: 12px;
     }
 
     .tabs {
