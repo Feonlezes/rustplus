@@ -1,6 +1,6 @@
-# Discord Text Channels Documentation
+# Текстовые каналы Discord
 
-## Discord Text Channels
+## Каналы
 
 * [**Information**](discord_text_channels.md#information-channel)
 * [**Servers**](discord_text_channels.md#servers-channel)
@@ -16,125 +16,173 @@
 * [**Trackers**](discord_text_channels.md#trackers-channel)
 
 
-## Information Channel
+<a name="information-channel"></a>
+## Канал information
 
-> The Information Channel present information about the currently connected Rust Server. It is split up into four sections, `The Map`, `Server Information`, `Event Information` and `Team Member Information` (See below).
+> Канал `information` показывает информацию о сервере Rust, к которому бот подключён. Он разделён на
+> четыре части: `карта`, `информация о сервере`, `информация о событиях` и `информация о сопартийцах`
+> (см. ниже).
 
-**The Map** is simple an image of the Rust Server Map.
+**Карта** - просто изображение карты сервера Rust.
 <br>
 
-**Server Information** is just that, information about the server such as:
-- Players currently online
-- Time In-Game
-- How long ago Map Wipe was
-- Time till day/night
-- Map Size
-- Map Seed
-- Map Salt
-- Map Name
-- Connect information for join through In-Game console
+**Информация о сервере** - собственно данные о сервере:
+- Сколько игроков сейчас онлайн
+- Игровое время
+- Сколько времени прошло с вайпа карты
+- Время до дня/ночи
+- Размер карты
+- Сид карты
+- Соль карты
+- Название карты
+- Строка подключения для консоли в игре
 <br>
 
-**Event Information** shows event activities In-Game such as:
-- Cargoship
-- Patrol Helicopter
-- Small Oil Rig
-- Large Oil Rig
-- Chinookk 47
+**Информация о событиях** показывает игровые события:
+- Грузовой корабль
+- Патрульный вертолёт
+- Малая нефтяная вышка
+- Большая нефтяная вышка
+- Chinook 47
 <br>
 
-**Team Member Information** shows the entire team. Whos online/offline/afk/alive/dead, location, leader and paired.
+**Информация о сопартийцах** показывает всю команду: кто онлайн/офлайн/афк/жив/мёртв, где находится,
+кто лидер и кто привязан к серверу.
 
 ![Discord Text Channel Information](images/channels/information_channel.png)
 
-**Battlemetrics Online Players** shows all online players on the server.
+**Battlemetrics Online Players** показывает всех игроков, которые сейчас онлайн на сервере.
 
 
-## Servers Channel
+<a name="servers-channel"></a>
+## Канал servers
 
-> The Server Channel lists all the paired Rust Servers. Given that you have setup your Credentials properly, once you pair a Rust Server In-Game via `ESC -> Rust+ -> Pair With Server`, it should automatically appear in the `servers` channel. From there you can decide which server you want the bot to connect to by clicking the `CONNECT` button for that server.
+> Канал `servers` содержит список всех привязанных серверов Rust. Если креденшелы настроены, то
+> после пейринга сервера в игре (`ESC -> Rust+ -> Pair With Server`) он появляется в канале `servers`
+> автоматически. Оттуда вы выбираете, к какому серверу бот должен подключиться, кнопкой `CONNECT`.
+> Сервер можно добавить и вручную из [**веб-панели**](web_panel.md#подключение-к-серверу-rust).
 
-The server embed displays a bunch of information. The title of the embed is the name of the server. The Battlemetrics Id is also displayed as well as if the server is streamer mode or not. The Description of the embed is basically the description of the Rust Server. Here you can also find the connect information that could be found in `information` channel. You can also see who is the hoster of the bot for the server.
+Сообщение сервера показывает довольно много: заголовок - название сервера, дальше Battlemetrics Id и
+включён ли streamer mode. Описание сообщения - это описание сервера Rust. Там же есть строка
+подключения, как в канале `information`, и видно, кто хостит бота для этого сервера.
 <br>
 
-There are a few buttons for each server. The `CONNECT` button lets you start a connection to the server. Once connected you can disconnect by clicking the `DISCONNECT` button. By clicking the `WEBSITE` button, you will be re-directed to the Rust Servers website. By clicking the `BATTLEMETRICS` button, you will be re-directed to the Battlemetrics page for the Rust Server. By clicking the `EDIT` button, you can change the `Battlemetrics Id` for the server. By clicking the `CUSTOM TIMERS` button, you can change Custom Timers for Cargoship egress time and time before a Locked Crate at Oil Rig is unlocked. By clicking the `CREATE TRACKER` button, you create a battlemetrics tracker that will appear in the `trackers` Text-Channel on Discord. By clicking the `CREATE GROUP` button, you create a Smart Switch Group that can be used to manage several Smart Switches at once. The Smart Switch Group will appear in the `switchgroups` Text-Channel on Discord. To remove the Server, just click the trashcan button.
+У каждого сервера есть несколько кнопок. `CONNECT` подключает бота к серверу, `DISCONNECT` -
+отключает. `WEBSITE` открывает сайт сервера, `BATTLEMETRICS` - страницу сервера на Battlemetrics.
+Кнопка `EDIT` позволяет изменить `Battlemetrics Id` сервера. Кнопка `CUSTOM TIMERS` позволяет
+изменить таймеры: время до входа грузового корабля в стадию отхода и время до открытия запертого
+ящика на нефтяной вышке. Кнопка `CREATE TRACKER` создаёт трекер Battlemetrics, который появится в
+канале `trackers`. Кнопка `CREATE GROUP` создаёт группу Умных переключателей, которой можно управлять
+сразу несколькими переключателями; группа появится в канале `switchgroups`. Чтобы удалить сервер,
+нажмите кнопку с корзиной.
 
 ![Discord Text Channel Servers](images/channels/servers_channel.png)
 
 
-## Settings Channel
+<a name="settings-channel"></a>
+## Канал settings
 
-> The Settings Channel contain a bunch of different settings for rustplusplus. There are settings for language, voice gender, command prefix, trademark visibility, allow in-game commands, mute in-game, in-game teammate notifications, command delay, Smart Alarm notifications, enable leader command, battlemetrics notifications, wipe detection, vending machine subscription and event notifications.
+> Канал `settings` содержит настройки rustplusplus: язык, пол голоса, префикс команд, отображение
+> торговой марки, разрешение команд в игре, режим молчания в игре, уведомления о сопартийцах в игре,
+> задержка команд, уведомления Умных сигнализаций, включение команды leader, уведомления
+> Battlemetrics, определение вайпа, подписки на товары в торговых автоматах и уведомления о событиях.
 
 ![Discord Text Channel Settings](images/channels/settings_channel.png)
 
 
-## Commands Channel
+<a name="commands-channel"></a>
+## Канал commands
 
-> The Commands Channel allows you to run In-Game Commands straight from Discord.
+> Из канала `commands` можно выполнять игровые команды прямо из Discord.
 
 ![Discord Text Channel Commands](images/channels/commands_channel.png)
 
 
-## Events Channel
+<a name="events-channel"></a>
+## Канал events
 
-> The Events Channel contains all the event notifications that occurs such as:
+> В канал `events` приходят уведомления о событиях:
 
-- `Cargoship spawn`
-- `Cargoship despawn`
-- `Cargoship enters egress stage`
-- `Patrol Helicopter spawn`
-- `Patrol Helicopter despawn`
-- `Patrol Helicopter destroyed`
-- `Locked Crate at Oil Rig Unlocked`
-- `Oil Rig have been triggered`
-- `Chinook 47 spawn`
-- `New Vending Machine detected`
+- `Появился грузовой корабль`
+- `Грузовой корабль ушёл`
+- `Грузовой корабль вошёл в стадию отхода`
+- `Появился патрульный вертолёт`
+- `Патрульный вертолёт ушёл`
+- `Патрульный вертолёт уничтожен`
+- `Запертый ящик на нефтяной вышке открылся`
+- `Нефтяная вышка активирована`
+- `Появился Chinook 47`
+- `Обнаружен новый торговый автомат`
 
 ![Discord Text Channel Events](images/channels/events_channel.png)
 
 
-## Teamchat Channel
+<a name="teamchat-channel"></a>
+## Канал teamchat
 
-> The Teamchat Channel makes it possible to communicate with your teammates In-Game. What you write in `teamchat` Channel appears In-Game and whatever you write In-Game appears in the `teamchat` Channel.
+> Канал `teamchat` позволяет переписываться с сопартийцами в игре. То, что вы пишете в `teamchat`,
+> появляется в игре, а то, что написано в игре, появляется в `teamchat`.
 
 ![Discord Text Channel Teamchat](images/channels/teamchat_channel.png)
 
 
-## Switches Channel
+<a name="switches-channel"></a>
+## Канал switches
 
-> The Switches Channel lists all the paired Smart Switches. See [Smart Devices](smart_devices.md#smart-switches).
-
-
-## Switch Groups Channel
-
-> The Switch Groups Channel lists all groups of Smart Switches. See [Smart Devices](smart_devices.md#smart-switch-groups).
+> В канале `switches` перечислены все привязанные Умные переключатели. См.
+> [Умные устройства](smart_devices.md#smart-switches).
 
 
-## Alarms Channel
+<a name="switch-groups-channel"></a>
+## Канал switchgroups
 
-> The Alarms Channel lists all the paired Smart Alarms. See [Smart Devices](smart_devices.md#smart-alarms).
+> В канале `switchgroups` перечислены все группы Умных переключателей. См.
+> [Умные устройства](smart_devices.md#smart-switch-groups).
 
 
-## Storagemonitors Channel
+<a name="alarms-channel"></a>
+## Канал alarms
 
-> The Storagemonitors Channel lists all the paired Storage Monitors. See [Smart Devices](smart_devices.md#storage-monitors).
+> В канале `alarms` перечислены все привязанные Умные сигнализации. См.
+> [Умные устройства](smart_devices.md#smart-alarms).
 
-## Activity Channel
 
-> The Activity Channel is used to display a bunch of different things such as team member joined/ left/ connected/ disconnected/ killed/ offline killed, Not found notifications from Smart Devices, Smart Alarm notifications, Decaying notifications, Tracker information, Server went down/up notifications, facepunch news, Battlemetrics notifications etc...
+<a name="storagemonitors-channel"></a>
+## Канал storagemonitors
+
+> В канале `storagemonitors` перечислены все привязанные Мониторы хранилищ. См.
+> [Умные устройства](smart_devices.md#storage-monitors).
+
+
+<a name="activity-channel"></a>
+## Канал activity
+
+> В канал `activity` попадает много разного: сопартиец зашёл на сервер, вышел, присоединился к
+> команде, покинул её, погиб, погиб офлайн; Умное устройство стало недоступно; сработала Умная
+> сигнализация; начал разрушаться шкаф; сообщения трекеров; сервер упал или поднялся; новости
+> Facepunch; уведомления Battlemetrics и так далее.
 
 ![Discord Text Channel Activity](images/channels/activity_channel.png)
 
 
-## Trackers Channel
+<a name="trackers-channel"></a>
+## Канал trackers
 
-> The Trackers Channel is used to keep track of players or groups on a specific server (Online/Offline/playtime/offlinetime). To create a tracker, just click on the `CREATE TRACKER` button located in the `servers` channel. The new tracker will appear in the trackers channel.
+> Канал `trackers` нужен, чтобы следить за игроками или группами на конкретном сервере
+> (онлайн/офлайн/время в игре/время офлайн). Чтобы создать трекер, нажмите кнопку `CREATE TRACKER`
+> под нужным сервером в канале `servers`. Новый трекер появится в канале `trackers`.
 
-The Tracker embed displays a few things. The Title of the embed is the name of the Tracker. The Tracker embed also displays the Battlemetrics Id of the tracker, the Server ID, Server status, streamer mode on/off and potential Clan Tag setting. Under that, all players in the tracker are displayed. The `Names`, `Steam ID / Battlemetrics ID` and `Status` of every player.
+Сообщение трекера показывает несколько вещей. Заголовок - название трекера, дальше Battlemetrics Id
+трекера, Server ID, состояние сервера, включён ли streamer mode и настройка Clan Tag, если она есть.
+Ниже перечислены все игроки трекера: `Names`, `Steam ID / Battlemetrics ID` и `Status`.
 <br>
 
-By clicking the `ADD PLAYER` button, you can add a player to the tracker by providing the steamId or battlemetrics player id. By clicking the `REMOVE PLAYER` button, you can remove a player from the tracker by providing the steamId or battlemetrics player id. To make the tracker more accurate and make it easier to detect name changes, we recommend using steamID for the tracker. By clicking the `EDIT` button, you can change the `Name` of the tracker, the `Battlemetrics Id` of the tracker and the `Clan Tag` for all the players in the tracker. To remove the tracker, click the trashcan button. By clicking the `IN-GAME` button, you let the tracker notify in teamchat. By clicking the `@everyone` button, you decide if the @everyone tag should be used whenever a person connect/disconnect.
+Кнопка `ADD PLAYER` добавляет игрока в трекер по steamId или по battlemetrics player id, кнопка
+`REMOVE PLAYER` убирает его так же. Для точности и чтобы трекер замечал смену ника, лучше
+использовать steamID. Кнопка `EDIT` позволяет изменить `Name` трекера, его `Battlemetrics Id` и
+`Clan Tag` для всех игроков трекера. Чтобы удалить трекер, нажмите кнопку с корзиной. Кнопка
+`IN-GAME` включает уведомления трекера в командный чат игры. Кнопка `@everyone` определяет,
+использовать ли тег `@everyone`, когда кто-то заходит на сервер или выходит с него.
 
 ![CREATE TRACKER](images/channels/tracker_create.png)
 ![Discord Text Channel Trackers](images/channels/trackers_channel.png)

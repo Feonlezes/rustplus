@@ -1,61 +1,110 @@
-# Frequently Asked Questions
-- [When I run 'npm install' I get an error](#when-i-run-npm-install-i-get-an-error)
-- [I've added the credentials but when I pair I get no notification](#credentials-added-but-no-pair-notification)
-- [The bot keep resetting channel permissions after restart](#bot-reset-channel-permissions)
-- [Im getting 'ERROR: {"code":"DisallowedIntents"}' when trying to start the bot](#disallowed-intents)
-- [Im getting 'ERROR: {"code": "TokenInvalid"}' when trying to start the bot](#token-invalid)
-- [Im getting 'ERROR: SyntaxError: Unexpected token '', ""... is not valid JSON' or 'ERROR: SyntaxError: Unexpected token in JSON at position 0' when trying to start the bot](#unexpected-token-invalid-json)
-- [When trying to get my credentials from the app, it's completely empty](#credential-app-empty)
+# Частые вопросы
+- [При `npm install` возникает ошибка](#when-i-run-npm-install-i-get-an-error)
+- [Креденшелы добавлены, но при пейринге нет уведомления](#credentials-added-but-no-pair-notification)
+- [Бот сбрасывает права каналов после перезапуска](#bot-reset-channel-permissions)
+- [При запуске бота ошибка 'ERROR: {"code":"DisallowedIntents"}'](#disallowed-intents)
+- [При запуске бота ошибка 'ERROR: {"code": "TokenInvalid"}'](#token-invalid)
+- [При запуске бота ошибка 'ERROR: SyntaxError: Unexpected token '', ""... is not valid JSON' или 'ERROR: SyntaxError: Unexpected token in JSON at position 0'](#unexpected-token-invalid-json)
+- [Приложение для креденшелов после входа пустое](#credential-app-empty)
+- [Панель открывается, а бот не запускается](#bot-does-not-start-from-panel)
+- [Забыл пароль от веб-панели](#forgot-panel-password)
 
 <a name="when-i-run-npm-install-i-get-an-error"></a>
-## When I run 'npm install' I get an error
+## При `npm install` возникает ошибка
 
-If you're getting the error below, try running `npm i -g npm`. This should allow you to successfully do `npm install` afterwards.
+Если вы видите ошибку с картинки ниже, попробуйте выполнить `npm i -g npm`. После этого
+`npm install` обычно проходит.
 ![npm install error](docs/images/faq/npm-install-error.png)
 
 
 <a name="credentials-added-but-no-pair-notification"></a>
-## I've added the credentials but when I pair I get no notification
+## Креденшелы добавлены, но при пейринге нет уведомления
 
-If you're having trouble getting a pair notifications (server/smart device), several things can be causing this. It's possible that the credentials you are currently using have been outdated, when generating credentials, they usually last for two weeks, so you can try to re-generate them through the [rustplusplus credential application](https://github.com/alexemanuelol/rustplusplus-credential-application) or the [rustplusplus website](https://rustplusplus-credentials.netlify.app/).
+Причин может быть несколько. Возможно, креденшелы устарели: они живут около двух недель, так что
+попробуйте сгенерировать их заново через
+[rustplusplus credential application](https://github.com/alexemanuelol/rustplusplus-credential-application)
+или на [сайте](https://rustplusplus-credentials.netlify.app/).
 
-If you're still not getting any notifications and you are simultaneously using the rust companion app and are successfully getting pairing notifications there, this could be the issue. While it's possible to run both apps at the same time, it's not recommended. The reason for this is that using the same steam account credentials in different places makes the notifications a bit unstable, some notifications might still get through. In the scenario of trying to pair a server or a smart device, you can just try doing several attempts of pairing and eventually it will get through.
+Если уведомлений всё равно нет, а параллельно вы пользуетесь приложением Rust+ и уведомления о
+пейринге приходят туда, дело может быть в этом. Одновременно работать оба приложения могут, но так
+делать не стоит: с одними и теми же креденшелами Steam в разных местах уведомления становятся
+нестабильными, часть всё же доходит. При пейринге сервера или Умного устройства можно просто
+повторить попытку несколько раз, в итоге уведомление придёт.
+
+Сервер при этом можно привязать и без уведомлений - вручную из
+[веб-панели](docs/web_panel.md#подключение-к-серверу-rust).
 
 
 <a name="bot-reset-channel-permissions"></a>
-## The bot keep resetting channel permissions after restart
+## Бот сбрасывает права каналов после перезапуска
 
-This is intentional. While this might change in the future, the current solution for this is to use the /role command to set a specific role that will be allowed to view the channels.
+Так задумано. Возможно, в будущем это изменится, а пока используйте команду `/role`, чтобы задать
+роль, которой будут видны каналы.
 
 
 <a name="disallowed-intents"></a>
-## Im getting 'ERROR: {"code":"DisallowedIntents"}' when trying to start the bot
+## При запуске бота ошибка 'ERROR: {"code":"DisallowedIntents"}'
 
 ![DisallowedIntents](docs/images/faq/disallowedintents.png)
 
-If you're getting this error it's because you missed a step in the setup guide (Step 9). Kick the bot from your discord server and go [here](https://github.com/alexemanuelol/rustplusplus/blob/master/docs/discord_bot_setup.md) and follow the guide from step 9.
+Значит, пропущен шаг 9 в инструкции по настройке. Выгоните бота с Discord-сервера и пройдите
+[инструкцию](docs/discord_bot_setup.md) начиная с шага 9.
 
 
 <a name="token-invalid"></a>
-## Im getting 'ERROR: {"code": "TokenInvalid"}' when trying to start the bot
+## При запуске бота ошибка 'ERROR: {"code": "TokenInvalid"}'
 
 ![TokenInvalid](docs/images/faq/token_invalid.png)
 
-This happens when the token you placed in the config file is invalid. There have been cases where people clone the repository with git and also download the zip of the repository, ending having two separate repositories of the bot. The problem that have occured for these people is that they've placed the token in one respository and tried running the other one. So make sure that you are trying to start the correct bot that have the config setup with the token.
+Токен неверный. Проверьте значение `RPP_DISCORD_TOKEN` в файле `.env` в корне репозитория - или
+откройте вкладку `Настройки` в [веб-панели](docs/web_panel.md#настройки) и посмотрите поле
+`bot token` кнопкой с глазом. Токен показывается в Discord один раз, поэтому при малейшем сомнении
+проще сбросить его в
+[Discord Developers Applications](https://discord.com/developers/applications) и сохранить заново.
+
+Бывает и так, что репозиторий склонировали дважды - через git и zip-архивом, - токен прописали в
+одном, а запускают другой. Убедитесь, что `.env` лежит в том каталоге, из которого вы запускаете
+бота.
+
+Ещё один вариант: бота запустили в обход pm2 обычным `npm start`. Тогда `.env` не читается вообще,
+и токен оказывается пустым. Запускайте бота из панели или командой
+`pm2 start ecosystem.config.js --only rustplus-bot`.
 
 
 <a name="unexpected-token-invalid-json"></a>
-## Im getting 'ERROR: SyntaxError: Unexpected token '', ""... is not valid JSON' when trying to start the bot
+## При запуске бота ошибка 'ERROR: SyntaxError: Unexpected token '', ""... is not valid JSON'
 
 ![Unexpected token in json 1](docs/images/faq/unexpected_token_invalid_json.png)
 ![Unexpected token in json 2](docs/images/faq/unexpected_token_invalid_json_at_pos_0.png)
 
-This occurs for some people when their PC crash, there is still no solution for this but I hope to solve this in the future. Meanwhile you can follow the [issue on GitHub](https://github.com/alexemanuelol/rustplusplus/issues/309) for updates. Current solution to be able to continue is to remove your instance file and let the bot create a new one when you start the bot next time.
+Такое случается у некоторых после падения компьютера. Решения пока нет, следить за развитием можно
+в [issue на GitHub](https://github.com/alexemanuelol/rustplusplus/issues/309). Чтобы продолжить
+работу, удалите свой instance-файл из каталога `instances/` - при следующем запуске бот создаст
+новый. Учтите, что вместе с ним потеряются привязки серверов и Умных устройств.
 
 
 <a name="credential-app-empty"></a>
-## When trying to get my credentials from the app, it's completely empty
+## Приложение для креденшелов после входа пустое
 
-If the rustplusplus credential application looks like the image below after you've logged in with your steam details this might be because of where you live or something else blocking you from generating. The solution for you would be to try it on the [rustplusplus website](https://rustplusplus-credentials.netlify.app/) instead.
+Если после входа со своими данными Steam приложение выглядит как на картинке ниже, дело может быть в
+регионе или в чём-то ещё, что мешает сгенерировать креденшелы. Попробуйте вместо приложения
+[сайт](https://rustplusplus-credentials.netlify.app/).
 
 ![credential app empty](docs/images/faq/empty-credential-app.png)
+
+
+<a name="bot-does-not-start-from-panel"></a>
+## Панель открывается, а бот не запускается
+
+Панель не держит бота сама, она отдаёт его pm2, и после падения бот остаётся остановленным - код
+выхода видно в сайдбаре. Смотрите вкладку `Логи`: там весь вывод текущего запуска. Самое частое -
+пустые или неверные `bot id` и `bot token` на вкладке `Настройки`. Помните, что бот читает их только
+при старте, поэтому после сохранения нужен перезапуск.
+
+
+<a name="forgot-panel-password"></a>
+## Забыл пароль от веб-панели
+
+Логины и пароли панели лежат в открытом виде в `.env` в корне репозитория, в переменных
+`GUI_ADMIN_USERNAME`, `GUI_ADMIN_PASSWORD`, `GUI_USER_USERNAME` и `GUI_USER_PASSWORD`. Отредактируйте
+файл и перезапустите панель. Подробнее - [Веб-панель](docs/web_panel.md#учётные-записи-и-роли).

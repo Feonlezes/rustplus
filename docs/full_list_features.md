@@ -1,103 +1,114 @@
-# Full list of Features
+# Полный список возможностей
 
-## Discord Slash Commands
-- **/alarm** - Change image of paired Smart Alarms.
-- **/alias** - Create an alias for a command/sequence of characters.
-- **/blacklist** - Blacklist a user from using the bot.
-- **/cctv** - Get cctv camera codes for monuments.
-- **/craft** - Display the cost to craft an item.
-- **/credentials** - Setup Credentials.
-- **/decay** - Display the decay time of an item.
-- **/help** - Get help message.
-- **/item** - Get the details of an item.
-- **/leader** - Transfer leadership.
-- **/map** - Display the In-Game Map.
-- **/market** - Search for or subscribe to items in vending machines.
-- **/players** - Get Battlemetrics data on all connected players.
-- **/recycle** - Display the output of recycling an item.
-- **/research** - Display the cost to research an item.
-- **/reset** - Reset Discord Channels.
-- **/role** - Setup a specific role to use rustplusplus.
-- **/storagemonitor** - Change image of paired Storage Monitors.
-- **/switch** - Change image of paired Storage Monitors.
-- **/upkeep** - Get the upkeep cost of an item.
-- **/uptime** - Get the current uptime for rustplusplus.
-- **/voice** - Let rustplusplus join voicechat.
+## Слэш-команды Discord
+- **/alarm** - операции для Умных сигнализаций (в том числе смена картинки).
+- **/alias** - создать псевдоним для команды или последовательности символов.
+- **/blacklist** - запретить пользователю пользоваться ботом.
+- **/cctv** - коды CCTV-камер на монументах.
+- **/craft** - стоимость крафта предмета.
+- **/credentials** - настройка креденшелов.
+- **/decay** - время разрушения предмета.
+- **/despawn** - время исчезновения предмета.
+- **/help** - справка о боте.
+- **/item** - информация о предмете.
+- **/leader** - передать лидерство.
+- **/map** - изображение игровой карты.
+- **/market** - поиск товаров в торговых автоматах и подписки на них.
+- **/players** - данные Battlemetrics обо всех подключённых игроках.
+- **/recycle** - что получится при переработке предмета.
+- **/research** - стоимость исследования предмета.
+- **/reset** - сброс каналов Discord.
+- **/role** - роль, которой доступен rustplusplus.
+- **/stack** - размер стака предмета.
+- **/storagemonitor** - операции для Мониторов хранилищ (в том числе смена картинки).
+- **/switch** - операции для Умных переключателей (в том числе смена картинки).
+- **/upkeep** - стоимость upkeep предмета.
+- **/uptime** - текущий аптайм rustplusplus.
+- **/voice** - позвать rustplusplus в голосовой канал.
 
-## In-Game Commands
-- **afk** - Display afk teammates.
-- **alive** - Display who has been alive longest.
-- **cargo** - Display information regarding Cargoship.
-- **chinook** - Display information regarding Chinook 47.
-- **connection/connections** - Display latest team connections.
-- **craft** - Display the cost to craft an item.
-- **death/deaths** - Display latest deaths.
-- **decay** - Display the decay time of an item.
-- **events** - Get recent events.
-- **heli** - Get information regarding Patrol Helicopter.
-- **large** - Get information regarding Large Oil Rig.
-- **leader** - Transfer leadership.
-- **marker/markers** - Set markers to navigate to.
-- **market** - Search for or subscribe to items in vending machines.
-- **mute** - Mute rustplusplus In-Game.
-- **note/notes** - Add notes.
-- **offline** - Display offline teammates.
-- **online** - Display online teammates.
-- **player/players** - Get Battlemetrics information about players.
-- **pop** - Get population of the server.
-- **prox** - Display teammates that are nearby.
-- **recycle** - Display the output of recycling an item.
-- **research** - Display the cost to research an item.
-- **send** - Send a message through rustplusplus to a person on Discord.
-- **small** - Get information regarding Small Oil Rig.
-- **steamid** - Get teammate steamid.
-- **team** - Get team information (names of all teammates).
-- **time** - Get In-Game time.
-- **timer/timers** - Setup timers.
-- **tr** - Translate from English to another language.
-- **trf** - Translate from one language to another.
-- **tts** - Text-To-Speech (Need to have teamchat open in Discord).
-- **unmute** - Unmute rustplusplus In-Game.
-- **upkeep** - Check upkeep of Storage Monitor Tool Cupboards.
-- **uptime** - Display the uptime of rustplusplus and currently connected server.
-- **vendor** - Get information regarding the Traveling Vendor
-- **wipe** - Display time since wipe.
+## Игровые команды
+- **afk** - кто из команды афк.
+- **alive** - кто прожил дольше всех.
+- **cargo** - информация о грузовом корабле.
+- **chinook** - информация о Chinook 47.
+- **connection/connections** - последние подключения команды.
+- **craft** - стоимость крафта предмета.
+- **death/deaths** - последние смерти.
+- **decay** - время разрушения предмета.
+- **despawn** - время исчезновения предмета.
+- **events** - последние события.
+- **heli** - информация о патрульном вертолёте.
+- **large** - информация о большой нефтяной вышке.
+- **leader** - передать лидерство.
+- **marker/markers** - маркеры, к которым можно навигироваться.
+- **market** - поиск товаров в торговых автоматах и подписки на них.
+- **mute** - заглушить rustplusplus в игре.
+- **note/notes** - заметки.
+- **offline** - кто из команды офлайн.
+- **online** - кто из команды онлайн.
+- **player/players** - данные Battlemetrics об игроках.
+- **pop** - население сервера.
+- **prox** - кто из сопартийцев рядом.
+- **recycle** - что получится при переработке предмета.
+- **research** - стоимость исследования предмета.
+- **send** - отправить сообщение человеку в Discord через rustplusplus.
+- **small** - информация о малой нефтяной вышке.
+- **stack** - размер стака предмета.
+- **steamid** - steamid сопартийца.
+- **team** - состав команды.
+- **time** - игровое время.
+- **timer/timers** - таймеры.
+- **tr** - перевод с английского на другой язык.
+- **trf** - перевод с одного языка на другой.
+- **tts** - текст в речь (в Discord должен быть открыт канал teamchat).
+- **unmute** - вернуть rustplusplus голос в игре.
+- **upkeep** - upkeep шкафов с Мониторами хранилищ.
+- **uptime** - аптайм rustplusplus и подключённого сервера.
+- **vendor** - информация о бродячем торговце.
+- **wipe** - сколько прошло с вайпа.
 
-## Smart Devices
-> Pair Smart Devices such as `Smart Switches`, `Smart Alarms`, `Storage Monitors` and control them from Discord or In-Game teamchat.
+## Умные устройства
+> Привязка Умных устройств - `Умных переключателей`, `Умных сигнализаций`, `Мониторов хранилищ` - и
+> управление ими из Discord или из командного чата в игре.
 
-- See [Smart Switches](smart_devices.md#smart-switches).
-- See [Smart Switch Groups](smart_devices.md#smart-switch-groups).
-- See [Smart Alarms](smart_devices.md#smart-alarms).
-- See [Storage Monitors](smart_devices.md#storage-monitors).
+- См. [Умные переключатели](smart_devices.md#smart-switches).
+- См. [Группы Умных переключателей](smart_devices.md#smart-switch-groups).
+- См. [Умные сигнализации](smart_devices.md#smart-alarms).
+- См. [Мониторы хранилищ](smart_devices.md#storage-monitors).
 
 
-## Rust Server Information
-- See number of players, max capacity and queue size of the Rust Server.
-- See the In-Game time and time till day/night.
-- See how long ago wipe was.
-- See Map Size.
-- See Map Seed.
-- See Map Salt.
-- See Map Name.
-- F1 console connect information.
+## Информация о сервере Rust
+- Количество игроков, максимальная вместимость и размер очереди.
+- Игровое время и время до дня/ночи.
+- Сколько прошло с вайпа.
+- Размер карты.
+- Сид карты.
+- Соль карты.
+- Название карты.
+- Строка подключения для консоли F1.
 
-## In-Game Event Notifications
-> Receive notifications for In-Game Events such as:
-- **Cargo Ship** - When it spawns, despawns, how long before it enters egress stage. How long time since it was last out. step-trace.
-- **Patrol Helicopter** - When it spawns, despawns or gets taken down. How long time since it was last out and how long since it was taken down. step-trace.
-- **Oil Rig** - When Oil Rig calls in Heavy Scientists and how long till the Locked Crate unlocks.
-- **Chinook 47** - When it enters map and when it leaves.
-- **Vending Machines** - Whenever a new Vending Machine appears on the map.
+## Уведомления об игровых событиях
+> Уведомления о событиях в игре:
+- **Грузовой корабль** - появился, ушёл, сколько до стадии отхода, сколько прошло с последнего раза,
+  пошаговая отрисовка маршрута.
+- **Патрульный вертолёт** - появился, ушёл, сбит, сколько прошло с последнего появления и с момента,
+  когда его сбили, пошаговая отрисовка маршрута.
+- **Нефтяная вышка** - когда вызваны тяжёлые учёные и сколько до открытия запертого ящика.
+- **Chinook 47** - когда заходит на карту и когда уходит.
+- **Торговые автоматы** - когда на карте появляется новый торговый автомат.
 
-## Teammate Information
-> Get information about teammates such as Online/Offline/AFK/Alive/Dead/Location/Paired/Leader.
+## Информация о сопартийцах
+> Онлайн/офлайн/афк/жив/мёртв/местоположение/привязан/лидер.
 
-## Other
-- Connect through different Rust Servers seemingly through the `servers` Text-Channel in Discord.
-- Easily access rustplusplus settings via the Discord Text-Channel `settings`.
-- Run In-Game commands either from In-Game teamchat or from Discord Text-Channel `commands`.
-- Communicate with teammates from In-Game to Discord and vice versa.
-- Get activity information in the `activity` Text-Channel on Discord. Information such as Smart Devices not reachable, Teammate connect/disconnect/leave/join/death, Smart Alarms notify when triggered, Server went offline/online, Map Wipe Detection, Storage Monitor Decay Notification, Tracker notifications etc...
-- Create Battlemetrics Trackers to track players or groups.
-- Get Facepunch news in Discord.
+## Прочее
+- Переключение между серверами Rust прямо из канала `servers` в Discord.
+- Настройки rustplusplus в канале `settings`.
+- Игровые команды из командного чата в игре или из канала `commands` в Discord.
+- Переписка с сопартийцами из игры в Discord и обратно.
+- Канал `activity` в Discord: недоступные Умные устройства, вход/выход/присоединение/смерть
+  сопартийцев, срабатывания Умных сигнализаций, падение и подъём сервера, определение вайпа,
+  разрушение шкафа с Монитором хранилища, сообщения трекеров и так далее.
+- Трекеры Battlemetrics для слежения за игроками и группами.
+- Новости Facepunch в Discord.
+- [Веб-панель](web_panel.md) для запуска бота, просмотра его логов в браузере, настройки токена
+  Discord и привязки сервера Rust без входа в игру.

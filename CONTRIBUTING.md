@@ -1,103 +1,93 @@
-# Contributing
+# Как участвовать в разработке
 
-When contributing to this repository, please first discuss the change you wish to make via issue,
-discord, or any other method with the owners of this repository before making a change. We'd love
-your help with any of the following:
+Прежде чем вносить изменения в этот репозиторий, обсудите их с владельцами - через issue, Discord или
+любым другим способом. Будем рады помощи в любом из этого:
 
-* Reporting a bug
-* Discussing the current state of the code
-* Submitting a fix
-* Proposing new features
+* Сообщить о баге
+* Обсудить текущее состояние кода
+* Прислать исправление
+* Предложить новую функциональность
 
-Please note we have a code of conduct, please follow it in all your interactions with the project.
+У проекта есть кодекс поведения, соблюдайте его во всём взаимодействии с проектом.
 
-## Pull Request Process
+## Процесс pull request
 
-1. Fork the repository and create your branch from `main`.
-2. Implement the changes and test it !!!
-3. Test it again.
-4. If you've changed APIs, update the documentation (README.md or documentation.md).
-5. Issue that pull request!
+1. Сделайте форк репозитория и создайте ветку от `main`.
+2. Внесите изменения и протестируйте их!!!
+3. Протестируйте ещё раз.
+4. Если менялись API, обновите документацию (`README.md` или `docs/documentation.md`).
+5. Открывайте pull request!
 
-## Code Formatting
+## Оформление кода
 
-* 4 spaces - for indentation
-* Single quotes for string - except to avoid escaping
-* No unused variables - this on catches tons of bugs!
-* Always use === instead of == - but obj == null is allowed to check null || undefined
-* Look at other code in the repository if you are unsure
+* 4 пробела для отступов
+* Одинарные кавычки для строк - кроме случаев, когда так пришлось бы экранировать кавычки
+* Никаких неиспользуемых переменных - это отлавливает уйму багов!
+* Всегда `===` вместо `==` - но `obj == null` для проверки на null || undefined допустимо
+* Если сомневаетесь, посмотрите, как написан остальной код в репозитории
 
-## Code of Conduct
+## Кодекс поведения
 
-### Our Pledge
+### Наше обещание
 
-In the interest of fostering an open and welcoming environment, we as
-contributors and maintainers pledge to making participation in our project and
-our community a harassment-free experience for everyone, regardless of age, body
-size, disability, ethnicity, gender identity and expression, level of experience,
-nationality, personal appearance, race, religion, or sexual identity and
-orientation.
+Чтобы поддерживать открытую и дружелюбную среду, мы, участники и мейнтейнеры, обещаем, что участие в
+проекте и в нашем сообществе будет свободно от травли для всех - независимо от возраста, комплекции,
+инвалидности, этнической принадлежности, гендерной идентичности и её выражения, уровня опыта,
+национальности, внешности, расы, религии, сексуальной идентичности и ориентации.
 
-### Our Standards
+### Наши стандарты
 
-Examples of behavior that contributes to creating a positive environment
-include:
+Примеры поведения, которое создаёт положительную атмосферу:
 
-* Using welcoming and inclusive language
-* Being respectful of differing viewpoints and experiences
-* Gracefully accepting constructive criticism
-* Focusing on what is best for the community
-* Showing empathy towards other community members
+* Дружелюбный и уважительный язык
+* Уважение к иным точкам зрения и опыту
+* Спокойное отношение к конструктивной критике
+* Внимание к тому, что лучше для сообщества
+* Сочувствие к другим участникам сообщества
 
-Examples of unacceptable behavior by participants include:
+Примеры недопустимого поведения:
 
-* The use of sexualized language or imagery and unwelcome sexual attention or
-advances
-* Trolling, insulting/derogatory comments, and personal or political attacks
-* Public or private harassment
-* Publishing others' private information, such as a physical or electronic
-  address, without explicit permission
-* Other conduct which could reasonably be considered inappropriate in a
-  professional setting
+* Сексуализированные высказывания или изображения, нежелательное внимание сексуального характера и
+  подобные предложения
+* Троллинг, оскорбительные и уничижительные комментарии, личные и политические нападки
+* Травля, публичная или в личных сообщениях
+* Публикация личных данных других людей, например физического или электронного адреса, без явного
+  разрешения
+* Иное поведение, которое разумно считать неуместным в профессиональной среде
 
-### Our Responsibilities
+### Наши обязанности
 
-Project maintainers are responsible for clarifying the standards of acceptable
-behavior and are expected to take appropriate and fair corrective action in
-response to any instances of unacceptable behavior.
+Мейнтейнеры проекта отвечают за разъяснение стандартов допустимого поведения и обязаны принимать
+уместные и справедливые меры в ответ на любые случаи недопустимого поведения.
 
-Project maintainers have the right and responsibility to remove, edit, or
-reject comments, commits, code, wiki edits, issues, and other contributions
-that are not aligned to this Code of Conduct, or to ban temporarily or
-permanently any contributor for other behaviors that they deem inappropriate,
-threatening, offensive, or harmful.
+Мейнтейнеры имеют право и обязанность удалять, редактировать и отклонять комментарии, коммиты, код,
+правки вики, issue и другой вклад, который не соответствует этому кодексу поведения, а также временно
+или навсегда блокировать любого участника за поведение, которое они считают неуместным, угрожающим,
+оскорбительным или вредоносным.
 
-### Scope
+### Область действия
 
-This Code of Conduct applies both within project spaces and in public spaces
-when an individual is representing the project or its community. Examples of
-representing a project or community include using an official project e-mail
-address, posting via an official social media account, or acting as an appointed
-representative at an online or offline event. Representation of a project may be
-further defined and clarified by project maintainers.
+Кодекс поведения действует как внутри пространств проекта, так и в публичных пространствах, когда
+человек представляет проект или его сообщество. Представлением проекта считается, например,
+использование официального адреса электронной почты проекта, публикация от официального аккаунта в
+соцсетях или выступление в роли назначенного представителя на онлайн- или офлайн-мероприятии.
+Мейнтейнеры могут уточнить и дополнить, что считается представлением проекта.
 
-### Enforcement
+### Применение
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported by contacting the project team in the [Discord Server](https://discord.gg/YtQMYYK2kM).
-All complaints will be reviewed and investigated and will result in a response that
-is deemed necessary and appropriate to the circumstances. The project team is
-obligated to maintain confidentiality with regard to the reporter of an incident.
-Further details of specific enforcement policies may be posted separately.
+О случаях оскорбительного поведения, травли и иного недопустимого поведения можно сообщить команде
+проекта в [Discord-сервере](https://discord.gg/YtQMYYK2kM). Все обращения будут рассмотрены и
+проверены, а реакция будет соответствовать обстоятельствам. Команда проекта обязана сохранять
+конфиденциальность в отношении того, кто сообщил об инциденте. Отдельные детали политики применения
+могут быть опубликованы позже.
 
-Project maintainers who do not follow or enforce the Code of Conduct in good
-faith may face temporary or permanent repercussions as determined by other
-members of the project's leadership.
+Мейнтейнеры, которые не соблюдают кодекс поведения или не применяют его добросовестно, могут столкнуться
+с временными или постоянными последствиями по решению других участников руководства проекта.
 
-### Attribution
+### Источник
 
-This Code of Conduct is adapted from the [Contributor Covenant][homepage], version 1.4,
-available at [http://contributor-covenant.org/version/1/4][version]
+Этот кодекс поведения адаптирован из [Contributor Covenant][homepage] версии 1.4, доступного по адресу
+[http://contributor-covenant.org/version/1/4][version]
 
 [homepage]: http://contributor-covenant.org
 [version]: http://contributor-covenant.org/version/1/4/

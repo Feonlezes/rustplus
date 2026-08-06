@@ -1,20 +1,45 @@
-# Installation Documentation
+# Установка
 
-## Required Software
+## Необходимое ПО
 
-Program | Version | Download | Note
-------- | ------- | -------- | ----
-`NodeJS` | >= 22.12.0 | [**here**](https://nodejs.org/en/download/) | Since discordjs v14 is used, the version needs to be at least 22.12.0.
-`Git` | Any | [**here**](https://git-scm.com/downloads) | &nbsp;
+| Программа | Версия     | Скачать                                      | Примечание                                                     |
+| --------- | ---------- | -------------------------------------------- | -------------------------------------------------------------- |
+| `NodeJS`  | >= 22.12.0 | [**здесь**](https://nodejs.org/en/download/) | Используется discord.js v14, ему нужна версия не ниже 22.12.0. |
+| `Git`     | любая      | [**здесь**](https://git-scm.com/downloads)   | &nbsp;                                                         |
 
-## Optional Software
-To enable step-trace for cargoship and patrol helicopter, [**GraphicsMagick**](http://www.graphicsmagick.org/download.html) needs to be downloaded.
+## Дополнительное ПО
 
+Чтобы работала пошаговая отрисовка маршрута грузового корабля и патрульного вертолёта,
+нужно установить [**GraphicsMagick**](http://www.graphicsmagick.org/download.html).
 
-## Clone the repository
+## Клонирование репозитория
 
-Open a terminal (`Git Bash` / `CMD` / `Terminal` / `PowerShell` or similar) and run the following commands:
+Откройте терминал (`Git Bash` / `CMD` / `Terminal` / `PowerShell` или другой) и выполните:
 
-    $ git clone https://github.com/alexemanuelol/rustplusplus.git
-    $ cd rustplusplus
+    $ git clone https://github.com/Feonlezes/rustplus.git
+    $ cd rustplus
     $ npm install
+
+`npm install` ставит и зависимости бота, и зависимости веб-панели, включая `pm2`.
+Отдельно ничего доустанавливать не нужно.
+
+## Что дальше
+
+1. [**Настройка Discord-бота**](discord_bot_setup.md) - создать приложение в Discord и получить
+   `bot id` и `bot token`.
+2. [**Веб-панель**](web_panel.md) - запустить панель (`npm run gui`), сохранить в ней настройки
+   бота и запустить самого бота кнопкой.
+3. [**Креденшелы**](credentials.md) - чтобы приходили push-уведомления о пейринге и срабатывании
+   Умных сигнализаций.
+4. [**Подключение к серверу Rust**](pair_and_connect_to_server.md) - привязать сервер.
+
+## Обновление
+
+Обновление - это `git pull` и переустановка зависимостей:
+
+    $ git pull --rebase origin main
+    $ npm install
+
+В репозитории лежат скрипты `update.bat` и `update.sh`, которые делают то же самое, но они
+достались от upstream и тянут ветку `master`, которой в этом форке нет. Пока они не поправлены,
+обновляйтесь командами выше.

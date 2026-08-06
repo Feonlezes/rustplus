@@ -1,11 +1,14 @@
-# rustplusplus Documentation
+# Документация rustplusplus
 
-## Table of Contents
+## Содержание
 
-* [**Installation**](installation.md)
-* [**Discord Bot Setup**](discord_bot_setup.md)
-* [**Credentials**](credentials.md) OR [**Credentials(WebVersion)**](credentials_web_version.md)
-* [**Pair & Connect Server**](pair_and_connect_to_server.md)
-* [**Commands**](commands.md)
-* [**Discord Text Channels**](discord_text_channels.md)
-* [**Smart Devices**](smart_devices.md)
+* [**Установка**](installation.md)
+* [**Настройка Discord-бота**](discord_bot_setup.md)
+* [**Веб-панель**](web_panel.md)
+* [**Креденшелы**](credentials.md) ИЛИ [**Креденшелы (веб-версия)**](credentials_web_version.md)
+* [**Подключение к серверу Rust**](pair_and_connect_to_server.md)
+* [**Команды**](commands.md)
+* [**Текстовые каналы Discord**](discord_text_channels.md)
+* [**Умные устройства**](smart_devices.md)
+* [**Полный список возможностей**](full_list_features.md)
+* [**Частые вопросы**](../FAQ.md)
