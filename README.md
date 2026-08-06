@@ -42,7 +42,7 @@ Discord-бот на NodeJS, который через библиотеку [rust
 * Переписка с сопартийцами [из Discord в игру](docs/discord_text_channels.md#teamchat-channel) и обратно.
 * Слежение за другими командами через [трекеры Battlemetrics](docs/discord_text_channels.md#trackers-channel).
 * Много [удобных команд](docs/commands.md) для Discord и для игры.
-* [Веб-панель](docs/web_panel.md): запуск и остановка бота кнопкой, логи в браузере, настройка токена Discord, привязка сервера Rust без входа в игру.
+* [Веб-панель](docs/web_panel.md): запуск и остановка бота кнопкой, логи в браузере, настройка токена Discord, привязка сервера Rust без входа в игру, вход по паролю или через Steam.
 * [Полный список возможностей](docs/full_list_features.md).
 
 

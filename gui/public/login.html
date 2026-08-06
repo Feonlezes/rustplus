@@ -33,6 +33,15 @@
         <div class="login-error" id="login-error" hidden></div>
 
         <button type="submit" class="btn btn-primary login-submit" id="login-submit">Войти</button>
+
+        <div class="login-divider"><span>или</span></div>
+
+        <!-- Обычная ссылка, а не fetch: вход через Steam - это редирект браузера на
+             steamcommunity.com и обратно. Путь относительный, как и всё остальное на странице.
+             Картинка - официальная кнопка Valve, лежит рядом и наружу за ней не ходим. -->
+        <a class="steam-signin" href="auth/steam" title="Войти через Steam">
+            <img src="steam-signin.png" width="180" height="35" alt="Войти через Steam">
+        </a>
     </form>
 
     <script>
@@ -47,6 +56,19 @@
             error.textContent = message;
             error.hidden = false;
         }
+
+        /* Вход через Steam возвращает браузер сюда же с ?error=..., потому что показать что-то
+           в самом редиректе невозможно. */
+        const STEAM_ERRORS = {
+            state: 'Ссылка для входа устарела, попробуйте ещё раз',
+            verify: 'Steam не подтвердил вход',
+            forbidden: 'Этот Steam-аккаунт не в списке разрешённых',
+            failed: 'Не удалось связаться со Steam'
+        };
+
+        const steamError = new URLSearchParams(location.search).get('error');
+
+        if (steamError) showError(STEAM_ERRORS[steamError] || 'Не удалось войти через Steam');
 
         form.addEventListener('submit', async event => {
             event.preventDefault();

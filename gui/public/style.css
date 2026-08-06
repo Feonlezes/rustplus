@@ -422,8 +422,19 @@ body {
     flex: 1;
     min-width: 0;
     overflow: hidden;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 500;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.session-avatar {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #252932;
 }
 
 .session .btn {
@@ -475,6 +486,110 @@ body {
 .login-submit {
     width: 100%;
     padding: 9px 14px;
+}
+
+/* Линия с надписью посередине: две половины линии рисуются псевдоэлементами. */
+.login-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 16px 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.login-divider::before,
+.login-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+}
+
+/* Официальная кнопка Valve вместо своей: рамку и фон не рисуем, картинка уже нарисована. */
+.steam-signin {
+    display: block;
+    width: 180px;
+    margin: 0 auto;
+    line-height: 0;
+}
+
+.steam-signin img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.steam-signin:hover {
+    opacity: .85;
+}
+
+/* --- разрешенные пользователи --- */
+
+.allowed {
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+}
+
+.allowed-title {
+    margin: 0 0 8px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.allowed-lead {
+    margin: 0 0 14px;
+    max-width: 520px;
+}
+
+.allowed-add {
+    display: flex;
+    gap: 8px;
+    max-width: 340px;
+}
+
+.allowed-add input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #14161a;
+    color: var(--text);
+    font: 13px/1.4 Consolas, "Cascadia Mono", monospace;
+}
+
+.allowed-list {
+    margin: 14px 0 0;
+    padding: 0;
+    max-width: 340px;
+    list-style: none;
+}
+
+.allowed-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.allowed-id {
+    flex: 1;
+    color: var(--text);
+    font: 13px/1.4 Consolas, "Cascadia Mono", monospace;
+    text-decoration: none;
+}
+
+.allowed-id:hover {
+    color: var(--green);
+}
+
+.allowed-empty {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 13px;
 }
 
 /* --- modal --- */
