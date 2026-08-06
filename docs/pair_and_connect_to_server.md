@@ -1,14 +1,27 @@
-# Pair and Connect to a Server
+# Подключение к серверу Rust
 
-1. Make sure that you've setup the Credentials and that the bot is currently running (`npm start run`).
-2. Login to the Rust server you want to play.
-3. Click `ESC` and then on `Rust+`.
-4. Click `PAIR WITH SERVER`.
+## Пейринг из игры
+
+1. Убедитесь, что [**креденшелы**](credentials.md) настроены и бот запущен (кнопка `Запустить` в
+   [**веб-панели**](web_panel.md)).
+2. Зайдите на сервер Rust, на котором играете.
+3. Нажмите `ESC`, затем `Rust+`.
+4. Нажмите `PAIR WITH SERVER`.
 
 ![Pair to server image](images/bot_setup/pairing_server.png)
 
-5. When you've paired the server it should appear in the Discord Text Channel `servers`.
+5. После пейринга сервер появится в текстовом канале Discord `servers`.
 
 ![server in servers image](images/channels/servers_channel.png)
 
-6. From there, you just click the `CONNECT` button and the bot will connect to the Rust server.
+6. Остаётся нажать кнопку `CONNECT`, и бот подключится к серверу Rust.
+
+## Пейринг из веб-панели
+
+Если зайти в игру и нажать `Pair` некому, тот же сервер можно добавить вручную из панели: кнопка
+с шестерёнкой рядом с `Запустить`, доступна администратору. Понадобятся те же четыре значения,
+что приходят в push-уведомлении: IP сервера, порт Rust+, Steam ID и player token. Подробнее -
+[**Веб-панель**](web_panel.md#подключение-к-серверу-rust).
+
+Этот способ не требует настроенных креденшелов, но без них не будет push-уведомлений о пейринге
+Умных устройств и о срабатывании Умных сигнализаций.

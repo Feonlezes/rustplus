@@ -15,6 +15,8 @@
 <body>
     <aside class="sidebar">
         <div class="session">
+            <!-- Аватар Steam. Скрыт при входе по паролю и если картинка не загрузилась. -->
+            <img class="session-avatar" id="session-avatar" alt="" hidden>
             <span class="session-user" id="session-user"></span>
             <button type="button" id="btn-logout" class="btn">Выйти</button>
         </div>
@@ -111,6 +113,26 @@
                     <button type="button" id="btn-restart-now" class="btn btn-primary">Перезапустить сейчас</button>
                 </div>
             </form>
+
+            <!-- Вне формы настроек: список сохраняется сам при добавлении и удалении, кнопка
+                 "Сохранить" выше к нему отношения не имеет. -->
+            <section class="settings allowed">
+                <h2 class="allowed-title">Разрешенные пользователи</h2>
+                <p class="field-hint allowed-lead">
+                    Steam ID тех, кто может войти в панель под ролью пользователя. Свой Steam ID
+                    добавлять не нужно, права администратора задаются отдельно в файле
+                    <code>.env</code>.
+                </p>
+
+                <div class="allowed-add">
+                    <input type="text" id="allowed-input" spellcheck="false" autocomplete="off"
+                        placeholder="76561198000000000" maxlength="17">
+                    <button type="button" id="btn-allowed-add" class="btn">Добавить</button>
+                </div>
+
+                <ul class="allowed-list" id="allowed-list"></ul>
+                <div class="allowed-empty" id="allowed-empty" hidden>Список пуст, войти может только администратор</div>
+            </section>
         </section>
     </main>
 

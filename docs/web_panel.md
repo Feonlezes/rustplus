@@ -1,212 +1,276 @@
-# Web Panel Documentation
+# Веб-панель
 
-The web panel is a small local web interface for running the bot. It replaces the need to
-keep a terminal open: the bot is started and stopped with a button, and its console output
-is streamed live into the browser.
+Веб-панель - небольшой локальный веб-интерфейс для управления ботом. Она избавляет от
+необходимости держать открытым терминал: бот запускается и останавливается кнопкой, а его вывод
+транслируется в браузер в реальном времени.
 
 <br>
 
-## Starting the panel
+## Запуск панели
 
-The panel ships with the repository and its dependencies are installed by the regular
-`npm install`. From the repository root run:
+Панель лежит в репозитории, её зависимости ставятся обычным `npm install`. Из корня репозитория:
 
     $ npm run gui
 
-Then open [**http://localhost:3000**](http://localhost:3000) in a browser.
+Затем откройте [**http://localhost:3000**](http://localhost:3000) в браузере и войдите - см.
+[**Учётные записи и роли**](#учётные-записи-и-роли) ниже.
 
-Then log in - see [**Accounts and roles**](#accounts-and-roles) below.
+Панель слушает только `127.0.0.1`. Это меняют две переменные окружения:
 
-The panel listens on `127.0.0.1` only. Two environment variables change that:
+| Переменная | По умолчанию | Примечание                                                                                                                                                                    |
+| ---------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GUI_HOST` | `127.0.0.1`  | `0.0.0.0` - чтобы открыть панель с другого устройства. Только в сети, которой вы доверяете: вход в панель не заменяет того, чтобы держать её подальше от открытого интернета. |
+| `GUI_PORT` | `3000`       | Порт, на котором слушает панель.                                                                                                                                              |
 
-Variable   | Default     | Note
----------- | ----------- | ----
-`GUI_HOST` | `127.0.0.1` | Set to `0.0.0.0` to reach the panel from another device. Do this only on a network you trust: the login below is the panel's own, not a replacement for keeping it off the open internet.
-`GUI_PORT` | `3000`      | Port the panel listens on.
-
-<br>
-
-## Accounts and roles
-
-The panel has two accounts, and everything except the login page itself is behind them -
-the WebSocket that carries the log stream included.
-
-Role    | Logs | Start, stop, restart | Settings tab | Rust+ pairing
-------- | ---- | -------------------- | ------------ | -------------
-`admin` | yes  | yes                  | yes          | yes
-`user`  | yes  | yes                  | no           | no
-
-What a plain user cannot use is removed from the page, but that is only cosmetic: the four
-routes behind the settings tab and the pairing dialog answer `403` for a user session no
-matter how the request is made. The settings route matters most - it hands back the Discord
-token in the clear so the form can reveal and copy it.
-
-Names and passwords live in `.env` next to the Discord token, and are written there with
-these defaults the first time the panel starts:
-
-Variable             | Default
--------------------- | -------
-`GUI_ADMIN_USERNAME` | `admin`
-`GUI_ADMIN_PASSWORD` | `admin123321444`
-`GUI_USER_USERNAME`  | `user`
-`GUI_USER_PASSWORD`  | `user123444`
-`GUI_SESSION_SECRET` | 32 random bytes, generated once
-
-Change a password by editing `.env` and restarting the panel. Existing values are never
-overwritten on startup, so the change sticks. `.env` is in `.gitignore`, which keeps the
-passwords out of version control - **change them before exposing the panel to anything
-wider than localhost**, since the defaults are in this file and in the repository.
-
-A session is a cookie signed with `GUI_SESSION_SECRET` and valid for 30 days. There is no
-server-side session list on purpose: the panel autorestarts under pm2, and in-memory
-sessions would sign everyone out every time. Consequences worth knowing:
-
-* Changing a password invalidates nothing by itself - but renaming the account does, and so
-  does replacing `GUI_SESSION_SECRET`, which is the way to force everyone out.
-* `Выйти` in the bottom left clears the cookie in that browser only.
-
-There is no lockout after repeated failed logins. On a panel that is also behind nginx basic
-auth that is not much of a gap, but it is worth knowing if that layer is ever removed.
+Панель читает их из окружения процесса, а не из `.env`. Для запуска через `npm run gui` это
+переменные окружения терминала, а панели, запущенной под pm2, значения жёстко задаёт блок `env`
+процесса `rustplus-gui` в `ecosystem.config.js` - там их и нужно менять.
 
 <br>
 
-## How the bot is run
+## Учётные записи и роли
 
-The panel does not run the bot as a child process. It hands it to
-[**pm2**](https://pm2.keymetrics.io/), which owns the process, using the definitions in
-`ecosystem.config.js`. Two consequences are worth knowing:
+Войти можно двумя способами: логином с паролем и через Steam. Роли в обоих случаях одни и те же, и
+за ними находится всё, кроме самой страницы входа, включая WebSocket, по которому идёт поток логов.
 
-* Restarting or updating the panel does not stop the bot.
-* The same process can be managed from a terminal - `pm2 list`, `pm2 stop rustplus-bot`,
-  `pm2 logs rustplus-bot` - and the panel picks up those changes.
+| Роль    | Логи | Запуск, остановка, перезапуск | Вкладка `Настройки` | Пейринг Rust+ |
+| ------- | ---- | ----------------------------- | ------------------- | ------------- |
+| `admin` | да   | да                            | да                  | да            |
+| `user`  | да   | да                            | нет                 | нет           |
 
-The bot never starts by itself. A crash leaves it stopped, with the exit code shown in the
-sidebar, so a broken configuration is visible instead of being hidden by a restart loop.
+То, что обычному пользователю недоступно, со страницы удаляется, но это только косметика: четыре
+маршрута, стоящие за вкладкой настроек и за диалогом пейринга, отвечают сессии пользователя `403`
+независимо от того, как отправлен запрос. Важнее всего маршрут настроек - он отдаёт токен Discord в
+открытом виде, чтобы форма могла его показать и скопировать.
 
-The panel itself can be kept running the same way:
+Логины и пароли лежат в `.env` рядом с токеном Discord. При первом запуске панель записывает туда
+пять переменных:
+
+| Переменная           | Что это                                 |
+| -------------------- | --------------------------------------- |
+| `GUI_ADMIN_USERNAME` | Логин администратора                    |
+| `GUI_ADMIN_PASSWORD` | Пароль администратора                   |
+| `GUI_USER_USERNAME`  | Логин обычного пользователя             |
+| `GUI_USER_PASSWORD`  | Пароль обычного пользователя            |
+| `GUI_SESSION_SECRET` | Ключ подписи сессий, 32 случайных байта |
+
+Логины по умолчанию - `admin` и `user`, а пароли к ним панель генерирует случайно при первом
+запуске и пишет в `.env`; в репозитории их нет и никогда не было бы одинаковыми у разных установок.
+Посмотреть свои пароли можно в `.env`, панель при первой записи сообщает об этом в своём логе.
+
+Пароль меняется правкой `.env` и перезапуском панели: существующие значения при запуске никогда не
+перезаписываются, поэтому изменение сохраняется. `.env` перечислен в `.gitignore`, так что пароли в
+git не попадут. Если переменная с паролем пуста, соответствующая учётная запись просто не работает -
+подставлять вместо неё что-то по умолчанию панель не станет.
+
+Сессия - это cookie, подписанная `GUI_SESSION_SECRET` и действующая 30 дней. Списка сессий на
+сервере нет намеренно: панель автоматически перезапускается под pm2, а сессии в памяти при каждом
+перезапуске разлогинивали бы всех. Из этого следует:
+
+* Смена пароля сама по себе ничего не аннулирует, а вот переименование учётной записи аннулирует, и
+  так же работает замена `GUI_SESSION_SECRET` - это способ выкинуть всех.
+* Кнопка `Выйти` в левом верхнем углу стирает cookie только в этом браузере.
+
+Блокировки после серии неудачных попыток входа нет. Для панели, которая дополнительно закрыта basic
+auth в nginx, это небольшая проблема, но знать об этом стоит - особенно если этот слой когда-нибудь
+уберут.
+
+<br>
+
+## Вход через Steam
+
+На странице входа под формой есть кнопка Valve `Sign in through Steam`. Она уводит браузер на
+`steamcommunity.com`, оттуда он возвращается обратно в панель уже с ответом, и панель проверяет
+подпись этого ответа у самого Steam. Пароль при этом никуда не передаётся и панели неизвестен.
+
+У Steam нет OAuth, есть только OpenID 2.0, и он отдаёт ровно одно значение - SteamID64. Роль по
+нему панель определяет сама, по двум спискам в `.env`:
+
+| Переменная           | Что в ней                                                                         |
+| -------------------- | --------------------------------------------------------------------------------- |
+| `GUI_ADMIN_STEAMIDS` | SteamID64 администраторов, через запятую. Правится только вручную в `.env`.       |
+| `GUI_USER_STEAMIDS`  | SteamID64 тех, кто входит с правами пользователя. Правится с вкладки `Настройки`. |
+| `GUI_PUBLIC_URL`     | Внешний адрес панели, из него строятся `return_to` и `realm` для Steam.           |
+| `GUI_STEAM_API_KEY`  | Ключ Steam Web API. Не обязателен, см. про ник и аватар ниже.                     |
+
+Кто не попал ни в один список, войти не может - режима "первый вошедший становится админом" нет
+намеренно. Роль проверяется по этим спискам при каждом запросе, а не берётся из cookie, поэтому
+удаление SteamID из списка выкидывает этого человека из панели сразу, без перезапуска.
+
+Ник и аватар OpenID не отдаёт, панель догружает их отдельно. Если `GUI_STEAM_API_KEY` заполнен,
+используется официальный `GetPlayerSummaries`, если пуст - публичный XML профиля Steam, который
+отдаёт то же самое и ключа не требует. Значения запоминаются при входе, поэтому смена ника в Steam
+доедет до панели после следующего входа.
+
+У способа без ключа есть особенность: лимит запросов у `steamcommunity.com` общий на весь IP, и при
+нескольких входах подряд Steam отвечает `429 Too Many Requests`. Поэтому удачно полученные ник и
+аватар складываются в `gui/data/steam-profiles.json` и используются, когда Steam отказал. Если и
+кеша нет, в сайдбаре будет SteamID64 - причина при этом пишется в лог панели, молча ничего не
+теряется. Ключ Steam Web API этой проблемы не имеет: если ник и аватар нужны наверняка, заполните
+`GUI_STEAM_API_KEY`.
+
+Чтобы это работало, панели нужен исходящий доступ к `steamcommunity.com`: проверка подписи - это её
+запрос к Steam, а не редирект браузера. Аватар грузит уже сам браузер с серверов Steam, и если он
+туда не дотянется, картинка просто не покажется.
+
+`GUI_PUBLIC_URL` по умолчанию `http://localhost:3000`. Адрес должен совпадать с тем, по которому
+панель открыта в браузере, иначе Steam вернёт браузер не туда. За nginx с секретным префиксом пути
+здесь нужен полный внешний адрес вместе с префиксом: сама панель его не знает, префикс срезается
+до неё.
+
+Вход по паролю остаётся рабочим и нужен как аварийный - Steam недоступен или списки пусты.
+
+<br>
+
+## Как запускается бот
+
+Панель не запускает бота дочерним процессом. Она передаёт его
+[**pm2**](https://pm2.keymetrics.io/), и процессом владеет уже он, по описанию из
+`ecosystem.config.js`. Два следствия:
+
+* Перезапуск или обновление панели не останавливает бота.
+* Тем же процессом можно управлять из терминала - `pm2 list`, `pm2 stop rustplus-bot`,
+  `pm2 logs rustplus-bot` - и панель это подхватит.
+
+Сам бот никогда не поднимается автоматически. После падения он остаётся остановленным, а код
+выхода виден в сайдбаре, так что сломанная конфигурация заметна, а не спрятана за циклом
+перезапусков.
+
+Саму панель можно держать запущенной так же:
 
     $ pm2 start ecosystem.config.js --only rustplus-gui
     $ pm2 save
 
 <br>
 
-## Sidebar
+## Сайдбар
 
-At the top are the account currently logged in, its role, and a button to log out.
+Сверху - текущая учётная запись и кнопка выхода: после входа через Steam это аватар и ник из профиля,
+после входа по паролю - логин из `.env`. Роль отдельной подписью не выводится, она и так видна по
+тому, есть ли вкладка `Настройки` и кнопка пейринга; полностью, вместе с ролью, учётная запись
+показывается во всплывающей подсказке.
 
-Below that is the bot's Discord identity, the name of the paired Rust server, the bot's
-state and, while it runs, the process id, uptime, memory and CPU. The bot name comes from
-its own login line, so before the first successful login the configured name is shown
-instead. The server line is left out entirely while nothing is paired.
+Ниже - Discord-имя бота, название привязанного сервера Rust, состояние бота и, пока он работает,
+pid, аптайм, память и CPU. Имя бота берётся из его собственной строки логина, поэтому до первого
+успешного входа показывается имя из настроек. Строка сервера не выводится вовсе, пока ничего не
+привязано.
 
-One button starts the bot and turns into a stop button while it runs. To its right is a
-gear button that opens the Rust+ pairing dialog, shown to an admin only. Below both sits a
-restart button, which is also the way to apply changed settings.
-
-<br>
-
-## Panel messages
-
-Not to be confused with the `Уведомления` tab, which is a separate and still empty thing.
-
-Anything the panel has to say - a save, a failure, a restart - appears as a toast in the top
-right corner. Several stack downwards, newest at the bottom, and the ones below slide up as
-the older ones go. The strip along the bottom edge of a toast empties from right to left and
-shows how long it has left; toasts disappear on their own after four seconds.
+Одна кнопка запускает бота и превращается в кнопку остановки, пока он работает. Справа от неё -
+кнопка с шестерёнкой, открывающая диалог пейринга Rust+; она видна только администратору. Под ними
+кнопка перезапуска - ею же применяются изменённые настройки. Пока бот остановлен, она неактивна.
 
 <br>
 
-## Pairing with a Rust server
+## Сообщения панели
 
-Admin only, like the settings tab.
+Не путать с вкладкой `Уведомления` - это отдельная и пока пустая штука.
 
-Normally a server is paired by pressing **Pair** in the Rust+ app while in game: the bot
-receives a push notification and stores the server in `instances/<guildId>.json`. The gear
-button next to the start button does the same thing from the browser, which is useful when
-nobody can get in game to press the button.
-
-Four values are needed to connect, and they are exactly what the push notification carries:
-
-Field          | Note
--------------- | ----
-`IP сервера`   | The server's ip or hostname, not the Battlemetrics page.
-`Порт Rust+`   | The Rust+ app port, which is not the game port. Usually `28082`.
-`Steam ID`     | 17 digits, the player whose token is used.
-`Player token` | Whole number handed out by the server at pairing. May be negative.
-
-The rest is presentation and can be left empty. `Название сервера` is worth filling in
-anyway: the bot looks the server up on Battlemetrics by name, and without it the server
-message in Discord has no title. Empty `Ссылка на картинку` and `Сайт сервера` fall back to
-the defaults in `src/util/constants.js`, and an empty name falls back to `ip:port`.
-
-`Подключаться к этому серверу при запуске бота` sets the server as `activeServer`, which is
-the one the bot connects to on startup. Unchecking it keeps the server in the list but
-leaves the bot unconnected.
-
-Opening the dialog prefills it from the active server, or from the only server in the list
-if none is active. Editing the ip or the port moves the existing entry rather than leaving a
-duplicate behind, and paired devices - switches, alarms, storage monitors - are carried over.
-
-If the bot has never run, there is no `instances/` file to write into and the dialog says so.
-The bot has to start once and join the Discord server first, because the same file also holds
-the ids of the channels it creates.
-
-The bot keeps the whole instance in memory and rewrites the file on every change, so a save
-while it runs would be overwritten moments later. The panel stops the bot around the write
-and starts it again afterwards; the save button says `Сохранить и перезапустить` when that is
-about to happen. While the bot is stopped the file is simply written.
-
-The dialog covers server pairing only. FCM credentials, which the bot needs for alarm and
-device pairing notifications, are still managed with the `/credentials` command in Discord.
-Without them the bot connects to the server just fine, it only stops receiving those pushes.
+Всё, что панель хочет сообщить - сохранение, ошибку, перезапуск - появляется всплывающим
+сообщением в правом верхнем углу. Несколько таких сообщений складываются вниз, самое новое внизу, и
+нижние подтягиваются вверх по мере исчезновения старых. Полоска по нижнему краю сообщения убывает
+справа налево и показывает, сколько ему осталось; сообщения исчезают сами через четыре секунды.
 
 <br>
 
-## Tabs
+## Подключение к серверу Rust
 
-### Logs
+Только для администратора, как и вкладка настроек.
 
-Everything the bot writes to stdout and stderr, colours included, as it happens. The panel
-keeps the last 2000 lines of the current run in memory and replays them when a page is
-opened or reloaded, so a refresh does not lose the output. The buffer is cleared every time
-the bot starts, which means the window always shows the run in progress rather than a
-mixture of old and new sessions.
+Обычно сервер привязывают нажатием **Pair** в приложении Rust+ в игре: бот получает push-уведомление
+и сохраняет сервер в `instances/<guildId>.json`. Кнопка с шестерёнкой рядом с кнопкой запуска делает
+то же самое из браузера, что удобно, когда зайти в игру и нажать кнопку некому.
 
-`Clear` empties the window in the browser. The log files under `logs/` are never touched by
-it.
+Для подключения нужны четыре значения - ровно те, что приходят в push-уведомлении:
 
-### Notifications
+| Поле           | Примечание                                                                 |
+| -------------- | -------------------------------------------------------------------------- |
+| `IP сервера`   | IP или хостнейм сервера, а не адрес страницы Battlemetrics.                |
+| `Порт Rust+`   | Порт приложения Rust+, это не игровой порт. Обычно `28082`.                |
+| `Steam ID`     | 17 цифр, того игрока, чьим токеном подключается бот.                       |
+| `Player token` | Целое число, которое сервер выдаёт при пейринге. Может быть отрицательным. |
 
-Reserved, currently empty.
+Остальное - оформление, и его можно оставить пустым. `Название сервера` заполнить всё же стоит: по
+нему бот ищет сервер на Battlemetrics, а без него у сообщения о сервере в Discord не будет
+заголовка. Пустые `Ссылка на картинку` и `Сайт сервера` подставляются из значений по умолчанию в
+`src/util/constants.js`, а пустое название - из `ip:port`. Поле `Описание` попадает в описание
+сообщения о сервере в Discord.
 
-### Settings
+Галочка `Подключаться к этому серверу при запуске бота` делает сервер `activeServer` - тем, к
+которому бот подключается при старте. Если её снять, сервер останется в списке, но бот подключаться
+не будет.
 
-Admin only - the tab is not shown to a plain user, and the routes behind it refuse a user
-session.
+При открытии диалог заполняется данными активного сервера, а если активного нет - единственного
+сервера в списке. Правка IP или порта переносит существующую запись, а не оставляет дубликат, и
+привязанные устройства - переключатели, сигнализации, мониторы хранилищ - переносятся вместе с ней.
 
-Three fields:
+Если бот управляет несколькими Discord-серверами, то есть в `instances/` больше одного файла, в
+диалоге появляется список `Discord-сервер`: у каждого Discord-сервера своя привязка, и переключение
+в списке перезагружает форму. С одним файлом выбирать нечего, и список скрыт.
 
-Field       | Stored as               | Note
------------ | ----------------------- | ----
-`Имя бота`  | `RPP_DISCORD_USERNAME`  | On startup the bot renames itself in Discord to this name and uses it as its nickname in the guild.
-`bot id`    | `RPP_DISCORD_CLIENT_ID` | Masked; the eye button reveals it, the second button copies it.
-`bot token` | `RPP_DISCORD_TOKEN`     | Masked the same way.
+Если бот ни разу не запускался, писать некуда - файла в `instances/` нет, и диалог об этом скажет.
+Бот должен один раз запуститься и зайти на Discord-сервер, потому что в том же файле лежат
+идентификаторы каналов, которые он создаёт.
 
-Values are written to `.env` in the repository root, which is listed in `.gitignore`, so the
-token stays out of version control. `config/index.js` already prefers environment variables
-over its own defaults, so it is left at its committed state with empty defaults and nothing
-else has to be edited.
+Бот держит весь инстанс в памяти и перезаписывает файл при любом изменении, поэтому сохранение при
+работающем боте было бы затёрто через мгновение. Панель останавливает бота вокруг записи и запускает
+снова; когда так и будет, кнопка сохранения называется `Сохранить и перезапустить`. Пока бот
+остановлен, файл просто записывается.
 
-Handing those variables to the bot is pm2's job: both `ecosystem.config.js` and the panel's
-own start read `.env` and pass the values into the process environment. Nothing loads `.env`
-by itself, so starting the bot outside pm2 with a bare `npm start` leaves the Discord
-credentials empty and the bot cannot log in. Start it from the panel, or with
-`pm2 start ecosystem.config.js --only rustplus-bot`.
+Диалог отвечает только за привязку сервера. Креденшелы FCM, которые нужны боту для push-уведомлений
+о пейринге устройств и о сигнализациях, по-прежнему добавляются командой `/credentials` в Discord.
+Без них бот к серверу подключится нормально, просто перестанут приходить эти уведомления.
 
-`Сохранить` becomes available as soon as a field is edited, `Отмена` restores the values as
-they were last saved. Input is validated before anything is written: the client id has to be
-numeric and the token has to look like a token, otherwise the save is rejected and `.env` is
-left alone.
+<br>
 
-Discord credentials are read once at startup, so a running bot keeps using the old ones. The
-panel says so after saving and offers a restart on the spot.
+## Вкладки
+
+### Логи
+
+Всё, что бот пишет в stdout и stderr, вместе с цветами, в реальном времени. Панель держит в памяти
+последние 2000 строк текущего запуска и повторяет их при открытии или перезагрузке страницы, так
+что обновление не теряет вывод. Буфер очищается при каждом запуске бота, поэтому в окне всегда
+текущий запуск, а не смесь старых и новых сессий.
+
+Кнопка `Очистить` очищает окно в браузере. Файлы логов в `logs/` она не трогает.
+
+### Уведомления
+
+Зарезервировано, пока пусто.
+
+### Настройки
+
+Только для администратора - вкладка не показывается обычному пользователю, а маршруты за ней
+отказывают его сессии.
+
+Три поля:
+
+| Поле        | Хранится в              | Примечание                                                                                    |
+| ----------- | ----------------------- | --------------------------------------------------------------------------------------------- |
+| `Имя бота`  | `RPP_DISCORD_USERNAME`  | При запуске бот переименовывает себя в Discord в это имя и использует его как ник на сервере. |
+| `bot id`    | `RPP_DISCORD_CLIENT_ID` | Скрыто; кнопка с глазом показывает значение, вторая кнопка копирует его.                      |
+| `bot token` | `RPP_DISCORD_TOKEN`     | Скрыто так же.                                                                                |
+
+Значения пишутся в `.env` в корне репозитория, который перечислен в `.gitignore`, поэтому токен не
+попадает в git. `config/index.js` и так предпочитает переменные окружения своим значениям по
+умолчанию, так что он остаётся в том виде, в каком лежит в репозитории - с пустыми значениями по
+умолчанию, - и больше ничего править не нужно.
+
+Передать эти переменные боту - задача pm2: и `ecosystem.config.js`, и запуск из панели читают `.env`
+и подставляют значения в окружение процесса. Сам по себе `.env` никто не подгружает, поэтому запуск
+бота в обход pm2 обычным `npm start` оставит креденшелы Discord пустыми, и бот не сможет войти.
+Запускайте его из панели или командой `pm2 start ecosystem.config.js --only rustplus-bot`.
+
+Кнопка `Сохранить` становится доступной, как только поле изменено, `Отмена` возвращает значения к
+последним сохранённым. Ввод проверяется до записи: `bot id` должен состоять только из цифр, а токен
+должен быть похож на токен, иначе сохранение отклоняется и `.env` остаётся нетронутым.
+
+Креденшелы Discord читаются один раз при старте, поэтому работающий бот продолжает использовать
+старые. Панель говорит об этом после сохранения и предлагает перезапуск на месте.
+
+Ниже формы - блок `Разрешенные пользователи`: список SteamID64 тех, кому разрешён вход через Steam
+с правами пользователя. Поле принимает 17 цифр, кнопка `Убрать` удаляет запись, каждое изменение
+сохраняется сразу и кнопка `Сохранить` выше к этому блоку отношения не имеет. Список хранится в
+`GUI_USER_STEAMIDS` в `.env`. Администраторы в этом блоке не показываются и не редактируются: их
+SteamID64 лежат в `GUI_ADMIN_STEAMIDS` и правятся только вручную, чтобы права нельзя было выдать
+самому себе через панель. Удаление из списка действует немедленно - у этого человека перестаёт
+работать текущая сессия.

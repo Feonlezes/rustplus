@@ -23,6 +23,7 @@ const { WebSocketServer } = require('ws');
 const Auth = require('./auth.js');
 const ConfigStore = require('./config-store.js');
 const PairingStore = require('./pairing-store.js');
+const Steam = require('./steam-openid.js');
 const { BotManager, LOG_BUFFER_LIMIT } = require('./bot-manager.js');
 
 const HOST = process.env.GUI_HOST || '127.0.0.1';
@@ -52,9 +53,10 @@ app.use(Express.json());
 
 const PUBLIC_DIR = Path.join(__dirname, 'public');
 
-/* The only two files served to someone who is not logged in. Both paths are matched
-   literally, so nothing else under public/ can be reached through this. */
-app.get(['/login.html', '/style.css'], (req, res) => {
+/* The only files served to someone who is not logged in: the login page, its stylesheet and
+   the Steam sign-in image on it. Every path is matched literally, so nothing else under
+   public/ can be reached through this. */
+app.get(['/login.html', '/style.css', '/steam-signin.png'], (req, res) => {
     res.sendFile(Path.join(PUBLIC_DIR, req.path));
 });
 
@@ -73,6 +75,48 @@ app.post('/api/login', (req, res) => {
 app.post('/api/logout', (req, res) => {
     Auth.clearSessionCookie(req, res);
     res.json({ ok: true });
+});
+
+/* Steam login. Both routes are public by necessity: this is how someone who is not logged in
+   yet gets a session. Absolute redirects built from GUI_PUBLIC_URL, because Steam needs an
+   absolute return_to anyway and the panel cannot reconstruct its own external address. */
+app.get('/auth/steam', (req, res) => {
+    res.redirect(Steam.buildAuthUrl(Auth.publicUrl(), Auth.createState()));
+});
+
+app.get('/auth/steam/return', async (req, res) => {
+    const base = Auth.publicUrl().endsWith('/') ? Auth.publicUrl() : `${Auth.publicUrl()}/`;
+    const fail = code => res.redirect(`${base}login.html?error=${code}`);
+
+    try {
+        if (!Auth.readState(req.query.state)) return fail('state');
+
+        /* Checks the signature with Steam itself. Everything here arrived through the browser,
+           so nothing in it can be trusted before that. */
+        const steamId = await Steam.verify(req.query);
+
+        if (steamId === null) return fail('verify');
+
+        const role = Auth.roleForSteamId(steamId);
+
+        if (role === null) return fail('forbidden');
+
+        const profile = await Steam.fetchProfile(steamId, Auth.steamApiKey());
+
+        Auth.setSessionCookie(req, res, {
+            username: profile.displayName || steamId,
+            role: role,
+            kind: Auth.KIND_STEAM,
+            steamId: steamId,
+            displayName: profile.displayName,
+            avatar: profile.avatar
+        });
+
+        res.redirect(base);
+    }
+    catch (error) {
+        fail('failed');
+    }
 });
 
 app.use(Auth.requireAuth);
@@ -166,6 +210,34 @@ app.post('/api/config', Auth.requireAdmin, async (req, res) => {
             settings: ConfigStore.readSettings(),
             restartNeeded: status.running
         });
+    }
+    catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
+/* SteamID64 тех, кому разрешён вход под ролью user. Список правится с вкладки настроек, админские
+   id в нём не участвуют и остаются только в .env. */
+app.get('/api/allowed-users', Auth.requireAdmin, (req, res) => {
+    try {
+        res.json({ steamIds: Auth.readAllowedSteamIds() });
+    }
+    catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
+app.post('/api/allowed-users', Auth.requireAdmin, (req, res) => {
+    try {
+        const result = Auth.writeAllowedSteamIds((req.body || {}).steamIds);
+
+        if (!result.ok) {
+            return res.status(400).json({ error: result.errors.join('. ') });
+        }
+
+        /* Роль Steam-сессии проверяется по этому списку на каждом запросе, поэтому удалённый
+           отсюда человек теряет доступ сразу, без перезапуска панели. */
+        res.json({ ok: true, steamIds: result.steamIds });
     }
     catch (error) {
         res.status(500).json({ error: error.message });

@@ -1,89 +1,145 @@
-# Smart Devices
+# Умные устройства
 
-> Smart Devices is an umbrella term for three different devices, `Smart Switches`, `Smart Alarms` and `Storage Monitors`. To pair a Smart Device with rustplusplus, make sure you've [setup the Credentials](credentials.md). When the Credentials are setup, you just need a `wire tool` and start pairing like you would with the [Rust+ Companion App](https://rust.facepunch.com/companion). Once you've paired your Smart Devices, they should appear in their respective Discord Text-Channel (`switches`, `alarms` or `storagemonitors`).
+> Умные устройства - общее название для трёх видов устройств: `Умные переключатели`,
+> `Умные сигнализации` и `Мониторы хранилищ`. Чтобы привязать Умное устройство к rustplusplus,
+> сначала настройте [креденшелы](credentials.md). После этого нужен только `инструмент для провода`
+> (wire tool), и пейринг делается так же, как в [приложении Rust+](https://rust.facepunch.com/companion).
+> Привязанные устройства появляются в своих текстовых каналах Discord (`switches`, `alarms` или
+> `storagemonitors`).
 <br>
 
-It is possible to change the display image for all the different Smart Devices by running the corresponding Slash Command. The Slash Commands to change Smart Device images is `/switch`, `/alarm` and `/storagemonitor`.
+Картинку устройства можно поменять соответствующей слэш-командой: `/switch`, `/alarm` и
+`/storagemonitor`.
 
 
-## Smart Switches
-> Paired Smart Switches can be located in the `switches` Text-Channel on Discord. Only Smart Switches from the currently/last connected Rust server will be shown in the channel.
+<a name="smart-switches"></a>
+## Умные переключатели
+
+> Привязанные Умные переключатели находятся в текстовом канале `switches`. В канале показываются
+> только переключатели с текущего (последнего подключённого) сервера Rust.
 
 ![Image of a Smart Switch](images/smart_devices/smart_switch.png)
 
-The image above is what a paired Smart Switch looks like in Discord. In this case the Smart Switch is called `Switch` and is located at E16. All Smart Devices have an Entity Id which is used to identify it. The Custom Command for this switch is `!sw` which can be used from the in-game teamchat.
+Так выглядит привязанный Умный переключатель в Discord. Здесь он называется `Switch` и находится в
+квадрате E16. У всех Умных устройств есть Entity Id, по которому устройство определяется. Кастомная
+команда этого переключателя - `!sw`, её можно использовать в командном чате в игре.
 <br><br>
-The Smart Switch can be turned ON/OFF by clicking the `TURN ON` / `TURN OFF` button at the bottom. By clicking on the `EDIT` button, you can edit things such as the `Name` and the `Custom Command` for the Smart Switch. If the `AUTO SETTING` is set to either `AUTO-ON-PROXIMITY` or `AUTO-OFF-PROXIMITY`, there will be a proximity setting available to edit. The proximity setting is used to turn the switch ON/OFF when a teammate is within the proximity of the Smart Switch. To remove the Smart Switch, just click the trashcan button.
+Переключатель включается и выключается кнопкой `TURN ON` / `TURN OFF` внизу. Кнопка `EDIT` позволяет
+изменить `Name` и `Custom Command` переключателя. Если `AUTO SETTING` выставлен в
+`AUTO-ON-PROXIMITY` или `AUTO-OFF-PROXIMITY`, появляется настройка радиуса: переключатель будет
+включаться или выключаться, когда сопартиец оказывается в этом радиусе. Чтобы удалить переключатель,
+нажмите кнопку с корзиной.
 <br><br>
-There are a few auto settings for Smart Switches:
-- **OFF** - Smart Switch work as normal.
-- **AUTO-DAY** - Smart Switch will be active only during the day.
-- **AUTO-NIGHT** - Smart Switch will be active only during the night.
-- **AUTO-ON** - Smart Switch will automatically go active during update cycle.
-- **AUTO-OFF** - Smart Switch will automatically go inactive during update cycle.
-- **AUTO-ON-PROXIMITY** - Smart Switch will automatically go active if teammate is in proximity, if outside proximity it will go inactive.
-- **AUTO-OFF-PROXIMITY** - Smart Switch will automatically go inactive if teammate is in proximity, if outside proximity it will go active.
-- **AUTO-ON-ANY-ONLINE** - Smart Switch will automatically go active if any teammate is online, if all offline it will go inactive.
-- **AUTO-OFF-ANY-ONLINE** - Smart Switch will automatically go inactive if any teammate is online, if all offline it will go active.
+Автоматические режимы Умных переключателей:
+- **OFF** - переключатель работает как обычно.
+- **AUTO-DAY** - активен только днём.
+- **AUTO-NIGHT** - активен только ночью.
+- **AUTO-ON** - автоматически включается в цикле обновления.
+- **AUTO-OFF** - автоматически выключается в цикле обновления.
+- **AUTO-ON-PROXIMITY** - включается, когда сопартиец в радиусе, и выключается, когда он вышел.
+- **AUTO-OFF-PROXIMITY** - выключается, когда сопартиец в радиусе, и включается, когда он вышел.
+- **AUTO-ON-ANY-ONLINE** - включается, если хоть кто-то из команды онлайн, и выключается, когда все офлайн.
+- **AUTO-OFF-ANY-ONLINE** - выключается, если хоть кто-то из команды онлайн, и включается, когда все офлайн.
 
 <br>
 
-Smart Switches can also be controlled from within the game through teamchat via custom commands. Custom command call combinations for the Smart Switch `Switch` are shown below:
-* **!sw** - To toggle the switch.
-* **!sw 60s** - To toggle the switch and then toggle it back after 60 seconds.
-* **!sw on** - To turn the switch ON.
-* **!sw off** - To turn the switch OFF.
-* **!sw on 60s** - To turn the switch ON and automatically turn it OFF after 60 seconds.
-* **!sw off 60s** - To turn the switch OFF and automatically turn it ON after 60 seconds.
-* **!sw status** - To get the current status of the switch.
+Умными переключателями можно управлять из игры через командный чат кастомными командами. Варианты
+вызова для переключателя `Switch` с командой `!sw`:
+* **!sw** - переключить.
+* **!sw 60s** - переключить и через 60 секунд вернуть обратно.
+* **!sw on** - включить.
+* **!sw off** - выключить.
+* **!sw on 60s** - включить и автоматически выключить через 60 секунд.
+* **!sw off 60s** - выключить и автоматически включить через 60 секунд.
+* **!sw status** - узнать текущее состояние.
 
-### Smart Switch Groups
-> Smart Switch Groups is a feature that allows you to control multiple Smart Switches at once. The image below is what a Smart Switch Group looks like in Discord.
+<a name="smart-switch-groups"></a>
+### Группы Умных переключателей
+
+> Группы позволяют управлять несколькими Умными переключателями сразу. Ниже - как группа выглядит в
+> Discord.
 
 ![Image of a Smart Switch Group](images/smart_devices/smart_switch_group.png)
 
-To create a Smart Switch Group, click the `CREATE GROUP` button located under appropriate server in the `servers` Text-Channel on Discord. This will create the Smart Switch Group embed above located in the `switchgroups` Text-Channel on Discord. The Group above is called `Turrets` and have the entity id `518`. The Custom Command for this group is `!t` and the Group have three Smart Switches connected to it.
+Чтобы создать группу, нажмите кнопку `CREATE GROUP` под нужным сервером в текстовом канале
+`servers`. Появится сообщение группы в текстовом канале `switchgroups`. Группа выше называется
+`Turrets`, у неё entity id `518`, кастомная команда `!t` и три переключателя внутри.
 <br><br>
-The Smart Switch Group can be turned ON/OFF by clicking the `TURN ON` / `TURN OFF` button at the bottom. By clicking on the `EDIT` button, you can edit things such as the `Name` and the `Custom Command` for the Smart Switch Group. To add a Smart Switch to the Group you click the `ADD SWITCH` button and if you want to remove a Smart Switch from the Group you click the `REMOVE SWITCH` button. You provide the entity id of the Smart Switch you want to add/remove. To remove the Smart Switch Group, just click the trashcan button.
+Группа включается и выключается кнопкой `TURN ON` / `TURN OFF` внизу. Кнопка `EDIT` позволяет
+изменить `Name` и `Custom Command` группы. Кнопка `ADD SWITCH` добавляет переключатель в группу,
+`REMOVE SWITCH` убирает - в обоих случаях указывается entity id переключателя. Чтобы удалить группу,
+нажмите кнопку с корзиной.
 
 <br>
 
-Smart Switch Groups can also be controlled from within the game through teamchat via custom commands. Custom command call combinations for the Smart Switch Group `Turrets` are shown below:
-* **!t on** - To turn all the switches in the group ON.
-* **!t off** - To turn all the switches in the group OFF.
-* **!t on 60s** - To turn all the switches in the group ON and automatically turn them OFF after 60 seconds.
-* **!t off 60s** - To turn all the switches in the group OFF and automatically turn them ON after 60 seconds.
-* **!t status** - To get status of all Smart Switches in the group.
+Группами тоже можно управлять из игры через командный чат. Варианты вызова для группы `Turrets` с
+командой `!t`:
+* **!t on** - включить все переключатели группы.
+* **!t off** - выключить все переключатели группы.
+* **!t on 60s** - включить все и автоматически выключить через 60 секунд.
+* **!t off 60s** - выключить все и автоматически включить через 60 секунд.
+* **!t status** - состояние всех переключателей группы.
 
 
-## Smart Alarms
-> Paired Smart Alarms can be located in the `alarms` Text-Channel on Discord. All Smart Alarms from all servers will be shown in the channel.
+<a name="smart-alarms"></a>
+## Умные сигнализации
+
+> Привязанные Умные сигнализации находятся в текстовом канале `alarms`. В канале показываются
+> сигнализации со всех серверов.
 
 ![Image of a Smart Alarm](images/smart_devices/smart_alarm.png)
 
-The image above is what a paired Smart Alarm looks like in Discord. In this case the Smart Alarm is called `Alarm` and is located at E16. All Smart Devices have an Entity Id which is used to identify it. From the `Last Trigger` you can see when the Smart Alarm was last triggered. Under `Message` you can see the Message is that will be broadcast when the Smart Alarm gets triggered. The Custom Command for this alarm is `!alarm` which can be used from the in-game teamchat. The Custom Command will tell you when it was last triggered.
+Так выглядит привязанная Умная сигнализация в Discord. Здесь она называется `Alarm` и находится в
+квадрате E16. У всех Умных устройств есть Entity Id, по которому устройство определяется. В поле
+`Last Trigger` видно, когда сигнализация срабатывала в последний раз, в `Message` - сообщение,
+которое рассылается при срабатывании. Кастомная команда этой сигнализации - `!alarm`, её можно
+использовать в командном чате в игре, она сообщает время последнего срабатывания.
 <br><br>
-By clicking the `@everyone` button you decide if the @everyone tag should be used in Discord when the Smart Alarm gets triggered. By clicking on the `EDIT` button, you can edit things such as the `Name`, `Message` and the `Custom Command` for the Smart Alarm. To remove the Smart Alarm, just click the trashcan button.
+Кнопка `@everyone` определяет, использовать ли тег `@everyone` в Discord при срабатывании. Кнопка
+`EDIT` позволяет изменить `Name`, `Message` и `Custom Command`. Чтобы удалить сигнализацию, нажмите
+кнопку с корзиной.
 <br><br>
-There are a few more settings for Smart Alarms that can be found in the `settings` channel. The first one lets you decide if Smart Alarms that are not part of the currently connected server still should notify when triggered. The second one lets you decide if Smart Alarms should notify In-Game when triggered.
+Ещё несколько настроек сигнализаций находятся в канале `settings`. Первая определяет, должны ли
+уведомлять сигнализации с серверов, к которым бот сейчас не подключён. Вторая - должны ли
+сигнализации уведомлять в игре.
 
 
-## Storage Monitors
-> Paired Storage Monitors can be located in the `storagemonitors` Text-Channel on Discord. Only Storage Monitors from the currently/last connected Rust server will be shown in the channel.
+<a name="storage-monitors"></a>
+## Мониторы хранилищ
+
+> Привязанные Мониторы хранилищ находятся в текстовом канале `storagemonitors`. В канале
+> показываются только мониторы с текущего (последнего подключённого) сервера Rust.
 
 ![Image of a Storage Monitor](images/smart_devices/storage_monitor_tool_cupboard.png)
 ![Image of a Storage Monitor](images/smart_devices/storage_monitor_container.png)
 
-The images above is what paired Storage Monitors looks like in Discord. There are three types of Storage Monitors depending on where you place them. The first one is of type `Tool Cupboard` and works almost like the second and third type `Large Wood Box` and `Vending Machine` but with the difference that it shows upkeep. In both cases the `Name` of the Storage Monitors is `Storage Monitor` and can be located at E16. All Smart Devices have an Entity Id which is used to identify it. It also shows how many slots the Storage Monitor has and how many of them are occupied. Lastly the Storage Monitor shows the content inside it, the items and quantity.
+Так выглядят привязанные Мониторы хранилищ в Discord. Тип монитора зависит от того, куда он
+поставлен. Первый тип - `Tool Cupboard` (шкаф), он работает почти как второй и третий -
+`Large Wood Box` (большой деревянный ящик) и `Vending Machine` (торговый автомат), - но
+дополнительно показывает upkeep. В обоих случаях `Name` монитора - `Storage Monitor`, и он находится
+в квадрате E16. У всех Умных устройств есть Entity Id, по которому устройство определяется. Монитор
+также показывает, сколько всего слотов и сколько из них занято, а под этим - содержимое: предметы и
+их количество.
 <br><br>
-Tool Cupboard type Storage Monitor have the `@everyone` button that lets you decide if @everyone tag should be used in Discord when the Tool Cupboard starts to decay. By clicking on the `IN-GAME` button, you decide if decay notifications should be made In-Game as well.
+У монитора на шкафу есть кнопка `@everyone`, которая определяет, использовать ли тег `@everyone` в
+Discord, когда шкаф начинает разрушаться. Кнопка `IN-GAME` определяет, уведомлять ли о разрушении
+ещё и в игре.
 <br><br>
-Container type Storage Monitor have the `RECYCLE` button which lets you calculate what resources you would get if you recycled the content of the container.
+У монитора на контейнере есть кнопка `RECYCLE`, которая считает, что получится при переработке
+содержимого.
 <br><br>
-By clicking on the `EDIT` button, you can edit the `Name` of the Storage Monitor. To remove the Storage Monitor, just click the trashcan button.
+Кнопка `EDIT` позволяет изменить `Name` монитора. Чтобы удалить монитор, нажмите кнопку с корзиной.
 
 
-## Unreachable Smart Devices
-> When a Smart Devices gets removed, the hoster loses building privilege to the Smart Device or rustplusplus just don't get a response from pinging it, the device is unreachable. In the image below you can see the Smart Switch `Switch` can no longer be reached. In this case its because of a force wipe, The Smart Switch does no longer exist. If the Smart Device is unreachable because the hoster lost building privilege, gaining building privilege again will make the device reachable again. But if the Smart Device was removed from where it was placed you might as well remove it from Discord, once a Smart Device gets removed the Entity Id is invalid. Even if you place the same Smart Device, the Entity Id will be different.
+<a name="unreachable-smart-devices"></a>
+## Недоступные Умные устройства
+
+> Устройство считается недоступным, когда его удалили, владелец бота потерял право строительства
+> рядом с ним или rustplusplus просто не получает ответа на пинг. На картинке ниже видно, что
+> переключатель `Switch` больше недоступен - в этом случае из-за форс-вайпа, переключателя больше
+> не существует. Если устройство недоступно из-за потерянного права строительства, оно снова станет
+> доступным, когда право вернётся. А если устройство сняли с места, его проще удалить и из Discord:
+> после удаления Entity Id становится недействительным. Даже если поставить то же самое устройство
+> обратно, Entity Id будет уже другим.
 
 ![Image of an unreachable Smart Device](images/smart_devices/unreachable_device.png)

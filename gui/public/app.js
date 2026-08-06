@@ -46,6 +46,11 @@ const els = {
     },
     settingsTab: document.getElementById('tab-settings'),
     sessionUser: document.getElementById('session-user'),
+    sessionAvatar: document.getElementById('session-avatar'),
+    allowedInput: document.getElementById('allowed-input'),
+    allowedAdd: document.getElementById('btn-allowed-add'),
+    allowedList: document.getElementById('allowed-list'),
+    allowedEmpty: document.getElementById('allowed-empty'),
     logout: document.getElementById('btn-logout'),
     clear: document.getElementById('btn-clear'),
     logNote: document.getElementById('log-note'),
@@ -369,6 +374,16 @@ els.form.addEventListener('submit', async event => {
     }
 });
 
+els.allowedAdd.addEventListener('click', addAllowedUser);
+
+els.allowedInput.addEventListener('keydown', event => {
+    /* Поле лежит вне формы настроек, поэтому Enter здесь ничего не отправляет сам. */
+    if (event.key === 'Enter') {
+        event.preventDefault();
+        addAllowedUser();
+    }
+});
+
 els.cancel.addEventListener('click', () => {
     Object.keys(els.fields).forEach(key => els.fields[key].value = savedSettings[key]);
     refreshDirtyState();
@@ -414,6 +429,104 @@ document.querySelectorAll('[data-copy]').forEach(button => {
         }
     });
 });
+
+/* --- разрешенные пользователи --- */
+
+/* Список SteamID, которым разрешён вход под ролью пользователя. Хранится в .env, правится только
+   администратором. Сохраняется целиком при каждом изменении: список короткий, а отдельные
+   маршруты на добавление и удаление ничего бы не упростили. */
+let allowedSteamIds = [];
+
+function renderAllowedUsers() {
+    els.allowedList.innerHTML = '';
+    els.allowedEmpty.hidden = allowedSteamIds.length > 0;
+
+    for (const steamId of allowedSteamIds) {
+        const item = document.createElement('li');
+        item.className = 'allowed-item';
+
+        const label = document.createElement('a');
+        label.className = 'allowed-id';
+        label.href = `https://steamcommunity.com/profiles/${steamId}`;
+        label.target = '_blank';
+        label.rel = 'noreferrer noopener';
+        label.textContent = steamId;
+
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'btn btn-ghost';
+        remove.textContent = 'Убрать';
+        remove.addEventListener('click', () => saveAllowedUsers(allowedSteamIds.filter(id => id !== steamId)));
+
+        item.appendChild(label);
+        item.appendChild(remove);
+        els.allowedList.appendChild(item);
+    }
+}
+
+async function loadAllowedUsers() {
+    try {
+        const res = await fetch(BASE + 'api/allowed-users');
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        allowedSteamIds = (await res.json()).steamIds || [];
+        renderAllowedUsers();
+    }
+    catch (error) {
+        toast(`Не удалось загрузить список пользователей: ${error.message}`);
+    }
+}
+
+async function saveAllowedUsers(steamIds) {
+    els.allowedAdd.disabled = true;
+
+    try {
+        const res = await fetch(BASE + 'api/allowed-users', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ steamIds: steamIds })
+        });
+
+        const body = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+            toast(body.error || 'Не удалось сохранить список');
+            return false;
+        }
+
+        allowedSteamIds = body.steamIds || [];
+        renderAllowedUsers();
+        toast('Список пользователей сохранён');
+
+        return true;
+    }
+    catch (error) {
+        toast(`Не удалось сохранить: ${error.message}`);
+        return false;
+    }
+    finally {
+        els.allowedAdd.disabled = false;
+    }
+}
+
+async function addAllowedUser() {
+    const steamId = els.allowedInput.value.trim();
+
+    if (!/^\d{17}$/.test(steamId)) {
+        toast('Steam ID должен состоять из 17 цифр');
+        return;
+    }
+
+    if (allowedSteamIds.includes(steamId)) {
+        toast('Этот Steam ID уже в списке');
+        return;
+    }
+
+    if (await saveAllowedUsers(allowedSteamIds.concat([steamId]))) {
+        els.allowedInput.value = '';
+    }
+}
 
 /* --- pairing --- */
 
@@ -642,7 +755,18 @@ function goToLogin() {
 /* Removes the parts a plain user has no access to instead of only hiding them, so a
    stray click cannot reach a route that would answer with 403 anyway. */
 function applyRole() {
-    els.sessionUser.textContent = `${session.username} - ${ROLE_LABEL[session.role] || session.role}`;
+    /* Роль в сайдбаре не подписывается: она и так видна по тому, есть ли вкладка настроек и кнопка
+       пейринга. Длинный ник обрезается, полный остаётся во всплывающей подсказке. */
+    els.sessionUser.textContent = session.username;
+    els.sessionUser.title = `${session.username} - ${ROLE_LABEL[session.role] || session.role}`;
+
+    /* Аватар есть только у входа через Steam. Картинка приходит с серверов Steam, поэтому в
+       изолированной сети она может не загрузиться - тогда просто убираем её. */
+    if (session.avatar) {
+        els.sessionAvatar.src = session.avatar;
+        els.sessionAvatar.hidden = false;
+        els.sessionAvatar.addEventListener('error', () => els.sessionAvatar.hidden = true, { once: true });
+    }
 
     /* Stands in until the bot logs in and reports its Discord identity. Admins get the
        same name from the settings form, a plain user has no access to that. */
@@ -698,7 +822,10 @@ async function main() {
         return;
     }
 
-    if (session.role === 'admin') loadSettings();
+    if (session.role === 'admin') {
+        loadSettings();
+        loadAllowedUsers();
+    }
 
     connect();
 }
