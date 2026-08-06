@@ -14,25 +14,38 @@
 </head>
 <body>
     <aside class="sidebar">
+        <div class="session">
+            <span class="session-user" id="session-user"></span>
+            <button type="button" id="btn-logout" class="btn">Выйти</button>
+        </div>
+
         <div class="identity">
             <div class="identity-top">
                 <span class="dot" id="dot"></span>
                 <strong class="bot-name" id="bot-name">rustplusplus</strong>
             </div>
+            <!-- Name of the paired Rust server, empty until one is paired. -->
+            <div class="server-name" id="server-name" hidden></div>
             <div class="state" id="state">подключение...</div>
             <div class="metrics" id="metrics"></div>
         </div>
 
         <div class="controls">
-            <!-- One button that flips between starting and stopping the bot. -->
-            <button id="btn-toggle" class="btn btn-primary" disabled>Запустить</button>
+            <div class="controls-row">
+                <!-- One button that flips between starting and stopping the bot. -->
+                <button id="btn-toggle" class="btn btn-primary" disabled>Запустить</button>
+                <button type="button" id="btn-pairing" class="icon-btn" title="Подключение к серверу Rust" aria-label="Подключение к серверу Rust">
+                    <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41L9.25 5.35c-.59.24-1.13.57-1.62.94l-2.39-.96a.47.47 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58ZM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2Z"/></svg>
+                </button>
+            </div>
             <button id="btn-restart" class="btn" disabled>Перезапустить</button>
         </div>
 
         <nav class="tabs">
             <button class="tab is-active" data-tab="logs">Логи</button>
             <button class="tab" data-tab="alerts">Уведомления</button>
-            <button class="tab" data-tab="settings">Настройки</button>
+            <!-- Hidden for the user role, which has no access to the settings API. -->
+            <button class="tab" data-tab="settings" id="tab-settings">Настройки</button>
         </nav>
     </aside>
 
@@ -101,7 +114,108 @@
         </section>
     </main>
 
-    <div class="toast" id="toast"></div>
+    <!-- Rust+ pairing. Normally an entry is created by pressing "pair" in the game; here
+         the same values are typed in by hand. -->
+    <div class="modal" id="pairing-modal" hidden>
+        <div class="modal-backdrop" data-pairing-close></div>
+
+        <form class="modal-box" id="pairing-form" autocomplete="off">
+            <h2 class="modal-title">Подключение к серверу Rust</h2>
+
+            <div class="modal-body" id="pairing-body">
+                <p class="modal-lead">
+                    Те же значения, что приходят при нажатии Pair в игре. Бот подключится к серверу
+                    без входа в игру.
+                </p>
+
+                <label class="field" id="pairing-guild-field" hidden>
+                    <span class="field-label">Discord-сервер</span>
+                    <span class="field-row">
+                        <select id="p-guildId"></select>
+                    </span>
+                </label>
+
+                <div class="field-pair">
+                    <label class="field">
+                        <span class="field-label">IP сервера *</span>
+                        <span class="field-row">
+                            <input type="text" id="p-serverIp" spellcheck="false" autocomplete="off" placeholder="1.2.3.4">
+                        </span>
+                    </label>
+
+                    <label class="field field-narrow">
+                        <span class="field-label">Порт Rust+ *</span>
+                        <span class="field-row">
+                            <input type="text" id="p-appPort" spellcheck="false" autocomplete="off" placeholder="28082">
+                        </span>
+                    </label>
+                </div>
+
+                <label class="field">
+                    <span class="field-label">Steam ID *</span>
+                    <span class="field-row">
+                        <input type="text" id="p-steamId" spellcheck="false" autocomplete="off" placeholder="76561198000000000">
+                    </span>
+                    <span class="field-hint">17 цифр, того игрока, чьим токеном подключается бот</span>
+                </label>
+
+                <label class="field">
+                    <span class="field-label">Player token *</span>
+                    <span class="field-row">
+                        <input type="text" id="p-playerToken" spellcheck="false" autocomplete="off">
+                    </span>
+                    <span class="field-hint">Целое число, может быть отрицательным</span>
+                </label>
+
+                <label class="field">
+                    <span class="field-label">Название сервера</span>
+                    <span class="field-row">
+                        <input type="text" id="p-title" spellcheck="false" autocomplete="off">
+                    </span>
+                    <span class="field-hint">По нему бот ищет сервер на Battlemetrics</span>
+                </label>
+
+                <label class="field">
+                    <span class="field-label">Описание</span>
+                    <span class="field-row">
+                        <textarea id="p-description" rows="3" spellcheck="false"></textarea>
+                    </span>
+                </label>
+
+                <label class="field">
+                    <span class="field-label">Ссылка на картинку</span>
+                    <span class="field-row">
+                        <input type="text" id="p-img" spellcheck="false" autocomplete="off">
+                    </span>
+                </label>
+
+                <label class="field">
+                    <span class="field-label">Сайт сервера</span>
+                    <span class="field-row">
+                        <input type="text" id="p-url" spellcheck="false" autocomplete="off">
+                    </span>
+                </label>
+
+                <label class="field-check">
+                    <input type="checkbox" id="p-makeActive" checked>
+                    <span>Подключаться к этому серверу при запуске бота</span>
+                </label>
+            </div>
+
+            <div class="modal-empty" id="pairing-empty" hidden>
+                Сначала запустите бота, чтобы он создал конфигурацию для Discord-сервера.
+            </div>
+
+            <div class="modal-actions">
+                <button type="submit" class="btn btn-primary" id="btn-pairing-save">Сохранить</button>
+                <button type="button" class="btn" data-pairing-close>Отмена</button>
+                <span class="settings-note" id="pairing-note"></span>
+            </div>
+        </form>
+    </div>
+
+    <!-- Toasts are appended here, newest at the bottom of the stack. -->
+    <div class="toasts" id="toasts"></div>
 
     <script src="vendor/xterm/lib/xterm.js"></script>
     <script src="vendor/addon-fit/lib/addon-fit.js"></script>

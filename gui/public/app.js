@@ -2,6 +2,11 @@
     Panel frontend: sidebar with bot identity and controls, tabbed content with the log
     window, notifications and bot settings.
 
+    What is on the page depends on the role the session was opened with: a plain user gets
+    the log window and the start, stop and restart buttons, an admin also gets the settings
+    tab and the Rust+ pairing dialog. Hiding is cosmetic - the routes behind both are admin
+    only on the server as well.
+
     All requests are built from BASE rather than from an absolute path, because in
     production the panel is served under a secret prefix such as /rustplus-panel/.
 */
@@ -14,13 +19,37 @@ const WS_URL = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.
 const els = {
     dot: document.getElementById('dot'),
     botName: document.getElementById('bot-name'),
+    serverName: document.getElementById('server-name'),
     state: document.getElementById('state'),
     metrics: document.getElementById('metrics'),
     toggle: document.getElementById('btn-toggle'),
     restart: document.getElementById('btn-restart'),
+    pairingOpen: document.getElementById('btn-pairing'),
+    pairingModal: document.getElementById('pairing-modal'),
+    pairingForm: document.getElementById('pairing-form'),
+    pairingBody: document.getElementById('pairing-body'),
+    pairingEmpty: document.getElementById('pairing-empty'),
+    pairingGuildField: document.getElementById('pairing-guild-field'),
+    pairingSave: document.getElementById('btn-pairing-save'),
+    pairingNote: document.getElementById('pairing-note'),
+    pairingFields: {
+        guildId: document.getElementById('p-guildId'),
+        serverIp: document.getElementById('p-serverIp'),
+        appPort: document.getElementById('p-appPort'),
+        steamId: document.getElementById('p-steamId'),
+        playerToken: document.getElementById('p-playerToken'),
+        title: document.getElementById('p-title'),
+        description: document.getElementById('p-description'),
+        img: document.getElementById('p-img'),
+        url: document.getElementById('p-url'),
+        makeActive: document.getElementById('p-makeActive')
+    },
+    settingsTab: document.getElementById('tab-settings'),
+    sessionUser: document.getElementById('session-user'),
+    logout: document.getElementById('btn-logout'),
     clear: document.getElementById('btn-clear'),
     logNote: document.getElementById('log-note'),
-    toast: document.getElementById('toast'),
+    toasts: document.getElementById('toasts'),
     form: document.getElementById('settings-form'),
     save: document.getElementById('btn-save'),
     cancel: document.getElementById('btn-cancel'),
@@ -38,6 +67,8 @@ const els = {
 let lastStatus = { running: false, status: 'unknown' };
 /* Settings as they are stored on the server; Cancel reverts the form to these. */
 let savedSettings = { username: '', clientId: '', token: '' };
+/* Who is logged in, filled by loadSession() before anything else runs. */
+let session = { username: '', role: 'user' };
 
 /* --- terminal --- */
 
@@ -85,16 +116,45 @@ function activateTab(name) {
 
 tabs.forEach(tab => tab.addEventListener('click', () => activateTab(tab.dataset.tab)));
 
-/* --- toast --- */
+/* --- toasts --- */
 
-let toastTimer = null;
+const TOAST_LIFETIME_MS = 4000;
+const TOAST_EXIT_MS = 220; /* Keep in sync with the transition in style.css. */
+
+/* Fades and slides the toast out while collapsing its height to zero, which is what pulls
+   everything below it upwards. The height has to be pinned to a number first: a transition
+   cannot animate from `none`. */
+function dismissToast(element) {
+    if (element.dataset.leaving === '1') return;
+
+    element.dataset.leaving = '1';
+    element.style.maxHeight = `${element.scrollHeight}px`;
+
+    requestAnimationFrame(() => {
+        element.classList.add('is-out');
+        element.style.maxHeight = '0px';
+    });
+
+    setTimeout(() => element.remove(), TOAST_EXIT_MS + 40);
+}
 
 function toast(message) {
-    els.toast.textContent = message;
-    els.toast.classList.add('show');
+    const element = document.createElement('div');
+    element.className = 'toast';
+    element.textContent = message;
 
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => els.toast.classList.remove('show'), 4000);
+    const progress = document.createElement('div');
+    progress.className = 'toast-progress';
+    progress.style.animationDuration = `${TOAST_LIFETIME_MS}ms`;
+    element.appendChild(progress);
+
+    /* Newest at the bottom of the stack. */
+    els.toasts.appendChild(element);
+
+    /* One frame as the starting state, otherwise the browser has nothing to animate from. */
+    requestAnimationFrame(() => element.classList.add('is-in'));
+
+    setTimeout(() => dismissToast(element), TOAST_LIFETIME_MS);
 }
 
 /* --- status rendering --- */
@@ -130,9 +190,15 @@ function renderStatus(status) {
     const transitioning = status.status === 'launching' || status.status === 'stopping';
 
     /* The Discord identity is only known once the bot has logged in at least once;
-       until then the configured bot name stands in. */
-    els.botName.textContent = status.botName || savedSettings.username || 'rustplusplus';
+       until then the configured bot name stands in. It comes from the settings form for an
+       admin and from the session for everyone else. */
+    els.botName.textContent = status.botName || savedSettings.username || session.botUsername || 'rustplusplus';
     els.state.textContent = STATE_LABEL[status.status] || status.status;
+
+    /* Nothing is paired yet, so there is no name to show and the line stays out of the
+       layout rather than sitting there empty. */
+    els.serverName.textContent = status.serverTitle || '';
+    els.serverName.hidden = !status.serverTitle;
 
     els.dot.className = 'dot ' + (running ? 'on'
         : status.status === 'errored' ? 'err'
@@ -158,6 +224,10 @@ function renderStatus(status) {
     els.toggle.disabled = transitioning;
     els.restart.disabled = !running;
     els.restartNow.disabled = !running;
+
+    /* Saving a pairing restarts a running bot, and the button says so. Skipped while a
+       save is in flight so its own progress note is not overwritten. */
+    if (!els.pairingModal.hidden && !els.pairingSave.disabled) refreshPairingSaveLabel();
 }
 
 function setDisconnected() {
@@ -345,6 +415,158 @@ document.querySelectorAll('[data-copy]').forEach(button => {
     });
 });
 
+/* --- pairing --- */
+
+/* Key of the serverList entry the form was opened on. Sent back on save so the server can
+   move the entry instead of leaving a duplicate when the ip or the port was edited. */
+let pairingServerId = null;
+
+const PAIRING_TEXT_FIELDS = ['serverIp', 'appPort', 'steamId', 'playerToken', 'title', 'description', 'img', 'url'];
+
+const PAIRING_DEFAULTS = {
+    serverIp: '',
+    appPort: '28082',
+    steamId: '',
+    playerToken: '',
+    title: '',
+    description: '',
+    img: '',
+    url: ''
+};
+
+/* Writing the instance file underneath a running bot would be lost, so the server stops it
+   around the write. The button says so instead of surprising anyone. */
+function refreshPairingSaveLabel() {
+    els.pairingSave.textContent = lastStatus.running ? 'Сохранить и перезапустить' : 'Сохранить';
+    els.pairingNote.textContent = lastStatus.running ? 'Бот будет перезапущен' : '';
+}
+
+function fillPairing(data) {
+    const guilds = data.guilds || [];
+
+    els.pairingBody.hidden = guilds.length === 0;
+    els.pairingEmpty.hidden = guilds.length > 0;
+    els.pairingSave.disabled = guilds.length === 0;
+
+    /* With a single Discord server there is nothing to choose between. */
+    els.pairingGuildField.hidden = guilds.length < 2;
+    els.pairingFields.guildId.innerHTML = '';
+
+    for (const guildId of guilds) {
+        const option = document.createElement('option');
+
+        option.value = guildId;
+        option.textContent = guildId;
+        option.selected = guildId === data.guildId;
+
+        els.pairingFields.guildId.appendChild(option);
+    }
+
+    const server = data.server;
+
+    pairingServerId = server ? server.serverId : null;
+
+    PAIRING_TEXT_FIELDS.forEach(key => {
+        els.pairingFields[key].value = server ? (server[key] || '') : PAIRING_DEFAULTS[key];
+    });
+
+    els.pairingFields.makeActive.checked = server ? server.makeActive : true;
+
+    refreshPairingSaveLabel();
+}
+
+async function loadPairing(guildId) {
+    const query = guildId === undefined ? '' : `?guildId=${encodeURIComponent(guildId)}`;
+    const res = await fetch(BASE + 'api/pairing' + query);
+
+    if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.error || `HTTP ${res.status}`);
+    }
+
+    fillPairing(await res.json());
+}
+
+function closePairing() {
+    els.pairingModal.hidden = true;
+}
+
+els.pairingOpen.addEventListener('click', async () => {
+    try {
+        await loadPairing();
+        els.pairingModal.hidden = false;
+        els.pairingFields.serverIp.focus();
+    }
+    catch (error) {
+        toast(`Не удалось загрузить настройки подключения: ${error.message}`);
+    }
+});
+
+/* Switching the Discord server reloads the form: every server has its own pairing. */
+els.pairingFields.guildId.addEventListener('change', async event => {
+    try {
+        await loadPairing(event.target.value);
+    }
+    catch (error) {
+        toast(`Не удалось загрузить настройки подключения: ${error.message}`);
+    }
+});
+
+document.querySelectorAll('[data-pairing-close]').forEach(element => {
+    element.addEventListener('click', closePairing);
+});
+
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !els.pairingModal.hidden) closePairing();
+});
+
+els.pairingForm.addEventListener('submit', async event => {
+    event.preventDefault();
+
+    const payload = {
+        guildId: els.pairingFields.guildId.value,
+        originalServerId: pairingServerId,
+        makeActive: els.pairingFields.makeActive.checked
+    };
+
+    PAIRING_TEXT_FIELDS.forEach(key => payload[key] = els.pairingFields[key].value);
+
+    els.pairingSave.disabled = true;
+    els.pairingNote.textContent = lastStatus.running ? 'Перезапуск бота...' : 'Сохранение...';
+
+    try {
+        const res = await fetch(BASE + 'api/pairing', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        const body = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+            toast(body.error || 'Не удалось сохранить подключение');
+            els.pairingSave.disabled = false;
+            refreshPairingSaveLabel();
+            return;
+        }
+
+        if (body.status) renderStatus(body.status);
+
+        pairingServerId = body.server ? body.server.serverId : null;
+
+        els.pairingSave.disabled = false;
+        closePairing();
+        toast(body.restarted
+            ? 'Подключение сохранено, бот перезапущен'
+            : 'Подключение сохранено');
+    }
+    catch (error) {
+        toast(`Не удалось сохранить: ${error.message}`);
+        els.pairingSave.disabled = false;
+        refreshPairingSaveLabel();
+    }
+});
+
 /* --- websocket --- */
 
 let socket = null;
@@ -384,13 +606,101 @@ function connect() {
         }
     });
 
-    socket.addEventListener('close', () => {
+    socket.addEventListener('close', async () => {
         setDisconnected();
+
+        /* An expired session refuses the upgrade too, and retrying would leave the panel
+           looking permanently offline instead of asking for a login. */
+        try {
+            const res = await fetch(BASE + 'api/me');
+
+            if (res.status === 401) {
+                goToLogin();
+                return;
+            }
+        }
+        catch (error) {
+            /* Panel is genuinely down; fall through to the usual retry. */
+        }
 
         setTimeout(connect, reconnectDelay);
         reconnectDelay = Math.min(reconnectDelay * 2, 15000);
     });
 }
 
-loadSettings();
-connect();
+/* --- session --- */
+
+const ROLE_LABEL = {
+    admin: 'администратор',
+    user: 'пользователь'
+};
+
+function goToLogin() {
+    location.replace(BASE + 'login.html');
+}
+
+/* Removes the parts a plain user has no access to instead of only hiding them, so a
+   stray click cannot reach a route that would answer with 403 anyway. */
+function applyRole() {
+    els.sessionUser.textContent = `${session.username} - ${ROLE_LABEL[session.role] || session.role}`;
+
+    /* Stands in until the bot logs in and reports its Discord identity. Admins get the
+       same name from the settings form, a plain user has no access to that. */
+    if (!lastStatus.botName && session.botUsername) {
+        els.botName.textContent = session.botUsername;
+    }
+
+    if (session.role === 'admin') return;
+
+    els.settingsTab.remove();
+    els.pairingOpen.remove();
+    els.pairingModal.remove();
+    document.querySelector('.panel[data-panel="settings"]').remove();
+}
+
+async function loadSession() {
+    const res = await fetch(BASE + 'api/me');
+
+    /* The cookie is gone or expired, and every other request would fail the same way. */
+    if (res.status === 401) {
+        goToLogin();
+        return false;
+    }
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    session = await res.json();
+    applyRole();
+
+    return true;
+}
+
+els.logout.addEventListener('click', async () => {
+    els.logout.disabled = true;
+
+    try {
+        await fetch(BASE + 'api/logout', { method: 'POST' });
+    }
+    catch (error) {
+        /* Ignored: the cookie may already be gone, and the login page is where this ends
+           up either way. */
+    }
+
+    goToLogin();
+});
+
+async function main() {
+    try {
+        if (!await loadSession()) return;
+    }
+    catch (error) {
+        toast(`Не удалось определить пользователя: ${error.message}`);
+        return;
+    }
+
+    if (session.role === 'admin') loadSettings();
+
+    connect();
+}
+
+main();

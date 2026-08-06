@@ -24,6 +24,11 @@ const LOG_BUFFER_LIMIT = 2000;
    name with discriminator is available. */
 const LOGGED_IN_PATTERN = /LOGGED IN AS:\s*([^\s]+)/;
 
+/* pm2 on Linux prefixes every logged line with its own ISO timestamp no matter what the
+   `time` and `log_date_format` settings say. The bot already timestamps its output, so
+   the prefix is stripped to keep the log window from showing the same moment twice. */
+const PM2_TIMESTAMP_PATTERN = new RegExp('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:?\\d{2})?: ', 'gm');
+
 const botApp = ecosystem.apps.find(app => app.name === BOT_NAME);
 
 if (!botApp) {
@@ -136,7 +141,11 @@ class BotManager extends EventEmitter {
     }
 
     pushLog(stream, data) {
-        const entry = { stream: stream, data: String(data) };
+        let text = String(data);
+
+        if (stream !== 'sys') text = text.replace(PM2_TIMESTAMP_PATTERN, '');
+
+        const entry = { stream: stream, data: text };
 
         if (stream === 'out') this.detectBotName(entry.data);
 
