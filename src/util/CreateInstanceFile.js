@@ -43,20 +43,17 @@ module.exports = (client, guild) => {
                 switchGroups: null,
                 alarms: null,
                 storageMonitors: null,
-                activity: null,
-                trackers: null
+                activity: null
             },
             informationMessageId: {
                 map: null,
                 server: null,
                 event: null,
-                team: null,
-                battlemetricsPlayers: null
+                team: null
             },
             activeServer: null,
             serverList: {},
             serverListLite: {},
-            trackers: {},
             marketSubscriptionList: {
                 all: [],
                 buy: [],
@@ -127,8 +124,7 @@ module.exports = (client, guild) => {
                 switchGroups: null,
                 alarms: null,
                 storageMonitors: null,
-                activity: null,
-                trackers: null
+                activity: null
             }
         }
         else {
@@ -144,7 +140,6 @@ module.exports = (client, guild) => {
             if (!instance.channelId.hasOwnProperty('alarms')) instance.channelId.alarms = null;
             if (!instance.channelId.hasOwnProperty('storageMonitors')) instance.channelId.storageMonitors = null;
             if (!instance.channelId.hasOwnProperty('activity')) instance.channelId.activity = null;
-            if (!instance.channelId.hasOwnProperty('trackers')) instance.channelId.trackers = null;
         }
 
         if (!instance.hasOwnProperty('informationMessageId')) {
@@ -152,8 +147,7 @@ module.exports = (client, guild) => {
                 map: null,
                 server: null,
                 event: null,
-                team: null,
-                battlemetricsPlayers: null
+                team: null
             }
         }
         else {
@@ -161,14 +155,11 @@ module.exports = (client, guild) => {
             if (!instance.informationMessageId.hasOwnProperty('server')) instance.informationMessageId.server = null;
             if (!instance.informationMessageId.hasOwnProperty('event')) instance.informationMessageId.event = null;
             if (!instance.informationMessageId.hasOwnProperty('team')) instance.informationMessageId.team = null;
-            if (!instance.informationMessageId.hasOwnProperty('team'))
-                instance.informationMessageId.battlemetricsPlayers = null;
         }
 
         if (!instance.hasOwnProperty('activeServer')) instance.activeServer = null;
         if (!instance.hasOwnProperty('serverList')) instance.serverList = {};
         if (!instance.hasOwnProperty('serverListLite')) instance.serverListLite = {};
-        if (!instance.hasOwnProperty('trackers')) instance.trackers = {};
         if (!instance.hasOwnProperty('marketSubscriptionList')) instance.marketSubscriptionList = {
             all: [],
             buy: [],

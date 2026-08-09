@@ -1,6 +1,5 @@
 {
-    "language": "en",
-    "voiceGender": "male",
+    "language": "ru",
     "prefix": "!",
     "muteInGameBotMessages": false,
     "trademark": "rustplusplus",
@@ -12,15 +11,9 @@
     "leaderCommandEnabled": true,
     "leaderCommandOnlyForPaired": false,
     "commandDelay": 0,
-    "connectionNotify": false,
-    "afkNotify": false,
-    "deathNotify": false,
+    "connectionNotify": true,
+    "afkNotify": true,
+    "deathNotify": true,
     "mapWipeNotifyEveryone": false,
-    "itemAvailableInVendingMachineNotifyInGame": true,
-    "displayInformationBattlemetricsAllOnlinePlayers": false,
-    "battlemetricsServerNameChanges": true,
-    "battlemetricsTrackerNameChanges": true,
-    "battlemetricsGlobalNameChanges": false,
-    "battlemetricsGlobalLogin": false,
-    "battlemetricsGlobalLogout": false
+    "itemAvailableInVendingMachineNotifyInGame": true
 }
