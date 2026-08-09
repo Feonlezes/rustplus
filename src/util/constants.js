@@ -22,14 +22,11 @@ module.exports = {
     DEFAULT_SERVER_URL: 'https://rust.facepunch.com',
     DEFAULT_SERVER_IMG: 'https://files.facepunch.com/lewis/1b2411b1/og-image.jpg',
     STEAM_PROFILES_URL: 'https://steamcommunity.com/profiles/',
-    BATTLEMETRICS_PROFILE_URL: 'https://www.battlemetrics.com/players/',
-    BATTLEMETRICS_SERVER_URL: 'https://www.battlemetrics.com/servers/rust/',
     AFK_TIME_SECONDS: 5 * 60, /* 5 min */
     MAX_LENGTH_TEAM_MESSAGE: 128,
     STEAMID64_LENGTH: 17,
     STEAM_PROFILE_NAME_MAX_LENGTH: 32,
     BOT_MESSAGE_HISTORY_LIMIT: 16,
-    BOT_LEAVE_VOICE_CHAT_TIMEOUT_MS: 10000,
 
     /* Embeds */
     EMBED_MAX_TOTAL_CHARACTERS: 6000,
@@ -108,9 +105,5 @@ module.exports = {
 
     GET_STEAM_PROFILE_LINK: function (steamId) {
         return `[${steamId}](${this.STEAM_PROFILES_URL}${steamId})`;
-    },
-
-    GET_BATTLEMETRICS_PROFILE_LINK: function (playerId) {
-        return `[${playerId}](${this.BATTLEMETRICS_PROFILE_URL}${playerId})`;
     }
 }

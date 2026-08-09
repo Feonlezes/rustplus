@@ -79,164 +79,16 @@ module.exports = {
             hoster = hoster.user.username;
         }
 
-        let description = '';
-        if (server.battlemetricsId !== null) {
-            const bmId = server.battlemetricsId;
-            const bmIdLink = `[${bmId}](${Constants.BATTLEMETRICS_SERVER_URL}${bmId})`;
-            description += `__**${Client.client.intlGet(guildId, 'battlemetricsId')}:**__ ${bmIdLink}\n`;
-
-            const bmInstance = Client.client.battlemetricsInstances[bmId];
-            if (bmInstance) {
-                description += `__**${Client.client.intlGet(guildId, 'streamerMode')}:**__ `;
-                description += (bmInstance.streamerMode ? Client.client.intlGet(guildId, 'onCap') :
-                    Client.client.intlGet(guildId, 'offCap')) + '\n';
-            }
-        }
-        description += `\n${server.description}`;
-
         return module.exports.getEmbed({
             title: `${server.title}`,
             color: Constants.COLOR_DEFAULT,
-            description: description,
+            description: `\n${server.description}`,
             thumbnail: `${server.img}`,
             fields: [{
-                name: Client.client.intlGet(guildId, 'connect'),
-                value: `\`${server.connect === null ?
-                    Client.client.intlGet(guildId, 'unavailable') : server.connect}\``,
-                inline: true
-            },
-            {
                 name: Client.client.intlGet(guildId, 'hoster'),
                 value: `\`${hoster} (${server.steamId})\``,
                 inline: false
             }]
-        });
-    },
-
-    getTrackerEmbed: function (guildId, trackerId) {
-        const instance = Client.client.getInstance(guildId);
-        const tracker = instance.trackers[trackerId];
-        const battlemetricsId = tracker.battlemetricsId;
-        const bmInstance = Client.client.battlemetricsInstances[battlemetricsId];
-
-        const successful = bmInstance && bmInstance.lastUpdateSuccessful ? true : false;
-
-        const battlemetricsLink = `[${battlemetricsId}](${Constants.BATTLEMETRICS_SERVER_URL}${battlemetricsId})`;
-        const serverStatus = !successful ? Constants.NOT_FOUND_EMOJI :
-            (bmInstance.server_status ? Constants.ONLINE_EMOJI : Constants.OFFLINE_EMOJI);
-
-        let description = `__**Battlemetrics ID:**__ ${battlemetricsLink}\n`;
-        description += `__**${Client.client.intlGet(guildId, 'serverId')}:**__ ${tracker.serverId}\n`;
-        description += `__**${Client.client.intlGet(guildId, 'serverStatus')}:**__ ${serverStatus}\n`;
-        description += `__**${Client.client.intlGet(guildId, 'streamerMode')}:**__ `;
-        description += (!bmInstance ? Constants.NOT_FOUND_EMOJI : (bmInstance.streamerMode ?
-            Client.client.intlGet(guildId, 'onCap') : Client.client.intlGet(guildId, 'offCap'))) + '\n';
-        description += `__**${Client.client.intlGet(guildId, 'clanTag')}:**__ `;
-        description += tracker.clanTag !== '' ? `\`${tracker.clanTag}\`` : '';
-
-        let totalCharacters = description.length;
-        let fieldIndex = 0
-        let playerName = [''], playerId = [''], playerStatus = [''];
-        let playerNameCharacters = 0, playerIdCharacters = 0, playerStatusCharacters = 0;
-        for (const player of tracker.players) {
-            let name = `${player.name}`;
-
-            const nameMaxLength = Constants.EMBED_FIELD_MAX_WIDTH_LENGTH_3;
-            name = name.length <= nameMaxLength ? name : name.substring(0, nameMaxLength - 2) + '..';
-            name += '\n';
-
-            let id = '';
-            let status = '';
-
-            const steamIdLink = Constants.GET_STEAM_PROFILE_LINK(player.steamId);
-            const bmIdLink = Constants.GET_BATTLEMETRICS_PROFILE_LINK(player.playerId);
-
-            const isNewLine = (player.steamId !== null && player.playerId !== null) ? true : false;
-            id += `${player.steamId !== null ? steamIdLink : ''}`;
-            id += `${player.steamId !== null && player.playerId !== null ? ' /\n' : ''}`;
-            id += `${player.playerId !== null ? bmIdLink : ''}`;
-            id += `${player.steamId === null && player.playerId === null ?
-                Client.client.intlGet(guildId, 'empty') : ''}`;
-            id += '\n';
-
-            if (!bmInstance.players.hasOwnProperty(player.playerId) || !successful) {
-                status += `${Constants.NOT_FOUND_EMOJI}\n`;
-            }
-            else {
-                let time = null;
-                if (bmInstance.players[player.playerId]['status']) {
-                    time = bmInstance.getOnlineTime(player.playerId);
-                    status += `${Constants.ONLINE_EMOJI}`;
-                }
-                else {
-                    time = bmInstance.getOfflineTime(player.playerId);
-                    status += `${Constants.OFFLINE_EMOJI}`;
-                }
-                status += time !== null ? ` [${time[1]}]\n` : '\n';
-            }
-
-            if (isNewLine) {
-                name += '\n';
-                status += '\n';
-            }
-
-            if (totalCharacters + (name.length + id.length + status.length) >= Constants.EMBED_MAX_TOTAL_CHARACTERS) {
-                break;
-            }
-
-            if ((playerNameCharacters + name.length) > Constants.EMBED_MAX_FIELD_VALUE_CHARACTERS ||
-                (playerIdCharacters + id.length) > Constants.EMBED_MAX_FIELD_VALUE_CHARACTERS ||
-                (playerStatusCharacters + status.length) > Constants.EMBED_MAX_FIELD_VALUE_CHARACTERS) {
-                fieldIndex += 1;
-
-                playerName.push('');
-                playerId.push('');
-                playerStatus.push('');
-
-                playerNameCharacters = 0;
-                playerIdCharacters = 0;
-                playerStatusCharacters = 0;
-            }
-
-            playerNameCharacters += name.length;
-            playerIdCharacters += id.length;
-            playerStatusCharacters += status.length;
-
-            totalCharacters += name.length + id.length + status.length;
-
-            playerName[fieldIndex] += name;
-            playerId[fieldIndex] += id;
-            playerStatus[fieldIndex] += status;
-        }
-
-        const fields = [];
-        for (let i = 0; i < (fieldIndex + 1); i++) {
-            fields.push({
-                name: i === 0 ? `__${Client.client.intlGet(guildId, 'name')}__\n\u200B` : '\u200B',
-                value: playerName[i] !== '' ? playerName[i] : Client.client.intlGet(guildId, 'empty'),
-                inline: true
-            });
-            fields.push({
-                name: i === 0 ? `__${Client.client.intlGet(guildId, 'steamId')}__ /\n` +
-                    `__${Client.client.intlGet(guildId, 'battlemetricsId')}__` : '\u200B',
-                value: playerId[i] !== '' ? playerId[i] : Client.client.intlGet(guildId, 'empty'),
-                inline: true
-            });
-            fields.push({
-                name: i === 0 ? `__${Client.client.intlGet(guildId, 'status')}__\n\u200B` : '\u200B',
-                value: playerStatus[i] !== '' ? playerStatus[i] : Client.client.intlGet(guildId, 'empty'),
-                inline: true
-            });
-        }
-
-        return module.exports.getEmbed({
-            title: `${tracker.name}`,
-            color: Constants.COLOR_DEFAULT,
-            description: description,
-            thumbnail: `${tracker.img}`,
-            footer: { text: `${tracker.title}` },
-            fields: fields,
-            timestamp: true
         });
     },
 
@@ -744,14 +596,6 @@ module.exports = {
             { name: mapSaltFieldName, value: `\`${rustplus.info.salt}\``, inline: true },
             { name: mapFieldName, value: `\`${rustplus.info.map}\``, inline: true });
 
-        if (instance.serverList[rustplus.serverId].connect !== null) {
-            embed.addFields({
-                name: Client.client.intlGet(guildId, 'connect'),
-                value: `\`${instance.serverList[rustplus.serverId].connect}\``,
-                inline: false
-            });
-        }
-
         return embed;
     },
 
@@ -890,86 +734,6 @@ module.exports = {
         });
     },
 
-    getUpdateBattlemetricsOnlinePlayersInformationEmbed: function (rustplus, battlemetricsId) {
-        const bmInstance = Client.client.battlemetricsInstances[battlemetricsId];
-        const guildId = rustplus.guildId;
-
-        const playerIds = bmInstance.getOnlinePlayerIdsOrderedByTime();
-
-        let totalCharacters = 0;
-        let fieldCharacters = 0;
-
-        const title = Client.client.intlGet(guildId, 'battlemetricsOnlinePlayers');
-        const footer = { text: bmInstance.server_name };
-
-        totalCharacters += title.length;
-        totalCharacters += bmInstance.server_name.length;
-        totalCharacters += Client.client.intlGet(guildId, 'andMorePlayers', { number: 100 }).length;
-        totalCharacters += `${Client.client.intlGet(guildId, 'players')}`.length;
-
-        const fields = [''];
-        let fieldIndex = 0;
-        let isEmbedFull = false;
-        let playerCounter = 0;
-        for (const playerId of playerIds) {
-            playerCounter += 1;
-
-            const status = bmInstance.players[playerId]['status'];
-            let time = status ? bmInstance.getOnlineTime(playerId) : bmInstance.getOfflineTime(playerId);
-            time = time !== null ? time[1] : '';
-
-            let playerStr = status ? Constants.ONLINE_EMOJI : Constants.OFFLINE_EMOJI;
-            playerStr += ` [${time}] `;
-
-            const nameMaxLength = Constants.EMBED_FIELD_MAX_WIDTH_LENGTH_3 - (3 + time.length);
-
-            let name = bmInstance.players[playerId]['name'].replace('[', '(').replace(']', ')');
-            name = name.length <= nameMaxLength ? name : name.substring(0, nameMaxLength - 2) + '..';
-
-            playerStr += `[${name}](${Constants.BATTLEMETRICS_PROFILE_URL + `${playerId}`})\n`;
-
-            if (totalCharacters + playerStr.length >= Constants.EMBED_MAX_TOTAL_CHARACTERS) {
-                isEmbedFull = true;
-                break;
-            }
-
-            if (fieldCharacters + playerStr.length >= Constants.EMBED_MAX_FIELD_VALUE_CHARACTERS) {
-                fieldCharacters = 0;
-                fieldIndex += 1;
-                fields.push('');
-            }
-
-            fields[fieldIndex] += playerStr;
-            totalCharacters += playerStr.length;
-            fieldCharacters += playerStr.length;
-        }
-
-        const embed = module.exports.getEmbed({
-            title: title,
-            color: Constants.COLOR_DEFAULT,
-            footer: footer,
-            timestamp: true
-        });
-
-        if (isEmbedFull) {
-            embed.setDescription(Client.client.intlGet(guildId, 'andMorePlayers', {
-                number: playerIds.length - playerCounter
-            }));
-        }
-
-        let fieldCounter = 0;
-        for (const field of fields) {
-            embed.addFields({
-                name: fieldCounter === 0 ? Client.client.intlGet(guildId, 'players') : '\u200B',
-                value: field === '' ? '\u200B' : field,
-                inline: true
-            });
-            fieldCounter += 1;
-        }
-
-        return embed;
-    },
-
     getDiscordCommandResponseEmbed: function (rustplus, response) {
         const instance = Client.client.getInstance(rustplus.guildId);
 
@@ -1086,14 +850,6 @@ module.exports = {
         });
     },
 
-    getVoiceEmbed: function (guildId, state) {
-        return module.exports.getEmbed({
-            color: Constants.COLOR_DEFAULT,
-            timestamp: true,
-            title: state
-        });
-    },
-
     getCraftEmbed: function (guildId, craftDetails, quantity) {
         let title = '';
         let description = '';
@@ -1180,35 +936,6 @@ module.exports = {
                 { name: Client.client.intlGet(guildId, 'calculated'), value: items1, inline: true },
                 { name: '\u200B', value: quantities1, inline: true }]
         });
-    },
-
-    getBattlemetricsEventEmbed: function (guildId, battlemetricsId, title, description, fields = null) {
-        const instance = Client.client.getInstance(guildId);
-        const bmInstance = Client.client.battlemetricsInstances[battlemetricsId];
-
-        const serverId = `${bmInstance.server_ip}-${bmInstance.server_port}`;
-
-        let thumbnail = '';
-        if (instance.serverList.hasOwnProperty(serverId)) {
-            thumbnail = instance.serverList[serverId].img
-        }
-        const embed = module.exports.getEmbed({
-            title: title,
-            color: Constants.COLOR_DEFAULT,
-            timestamp: true,
-            thumbnail: thumbnail,
-            footer: { text: bmInstance.server_name }
-        });
-
-        if (fields !== null) {
-            embed.addFields(fields);
-        }
-
-        if (description !== '') {
-            embed.setDescription(description);
-        }
-
-        return embed;
     },
 
     getItemEmbed: function (guildId, itemName, itemId, type) {

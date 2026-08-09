@@ -60,7 +60,7 @@ module.exports = async (client, interaction) => {
 
         await client.interactionUpdate(interaction, {
             components: [DiscordButtons.getNotificationButtons(
-                guildId, ids.setting, setting.discord, setting.inGame, setting.voice)]
+                guildId, ids.setting, setting.discord, setting.inGame)]
         });
     }
     else if (interaction.customId.startsWith('InGameNotification')) {
@@ -79,26 +79,7 @@ module.exports = async (client, interaction) => {
 
         await client.interactionUpdate(interaction, {
             components: [DiscordButtons.getNotificationButtons(
-                guildId, ids.setting, setting.discord, setting.inGame, setting.voice)]
-        });
-    }
-    else if (interaction.customId.startsWith('VoiceNotification')) {
-        const ids = JSON.parse(interaction.customId.replace('VoiceNotification', ''));
-        const setting = instance.notificationSettings[ids.setting];
-
-        setting.voice = !setting.voice;
-        client.setInstance(guildId, instance);
-
-        if (rustplus) rustplus.notificationSettings[ids.setting].voice = setting.voice;
-
-        client.log(client.intlGet(null, 'infoCap'), client.intlGet(null, 'buttonValueChange', {
-            id: `${verifyId}`,
-            value: `${setting.voice}`
-        }));
-
-        await client.interactionUpdate(interaction, {
-            components: [DiscordButtons.getNotificationButtons(
-                guildId, ids.setting, setting.discord, setting.inGame, setting.voice)]
+                guildId, ids.setting, setting.discord, setting.inGame)]
         });
     }
     else if (interaction.customId === 'AllowInGameCommands') {
@@ -322,109 +303,6 @@ module.exports = async (client, interaction) => {
                 instance.generalSettings.itemAvailableInVendingMachineNotifyInGame)]
         });
     }
-    else if (interaction.customId === 'DisplayInformationBattlemetricsAllOnlinePlayers') {
-        instance.generalSettings.displayInformationBattlemetricsAllOnlinePlayers =
-            !instance.generalSettings.displayInformationBattlemetricsAllOnlinePlayers;
-        client.setInstance(guildId, instance);
-
-        if (rustplus) rustplus.generalSettings.displayInformationBattlemetricsAllOnlinePlayers =
-            instance.generalSettings.displayInformationBattlemetricsAllOnlinePlayers;
-
-        client.log(client.intlGet(null, 'infoCap'), client.intlGet(null, 'buttonValueChange', {
-            id: `${verifyId}`,
-            value: `${instance.generalSettings.displayInformationBattlemetricsAllOnlinePlayers}`
-        }));
-
-        await client.interactionUpdate(interaction, {
-            components: [DiscordButtons.getDisplayInformationBattlemetricsAllOnlinePlayersButton(guildId,
-                instance.generalSettings.displayInformationBattlemetricsAllOnlinePlayers)]
-        });
-    }
-    else if (interaction.customId === 'BattlemetricsServerNameChanges') {
-        instance.generalSettings.battlemetricsServerNameChanges =
-            !instance.generalSettings.battlemetricsServerNameChanges;
-        client.setInstance(guildId, instance);
-
-        if (rustplus) rustplus.generalSettings.battlemetricsServerNameChanges =
-            instance.generalSettings.battlemetricsServerNameChanges;
-
-        client.log(client.intlGet(null, 'infoCap'), client.intlGet(null, 'buttonValueChange', {
-            id: `${verifyId}`,
-            value: `${instance.generalSettings.battlemetricsServerNameChanges}`
-        }));
-
-        await client.interactionUpdate(interaction, {
-            components: DiscordButtons.getSubscribeToChangesBattlemetricsButtons(guildId)
-        });
-    }
-    else if (interaction.customId === 'BattlemetricsTrackerNameChanges') {
-        instance.generalSettings.battlemetricsTrackerNameChanges =
-            !instance.generalSettings.battlemetricsTrackerNameChanges;
-        client.setInstance(guildId, instance);
-
-        if (rustplus) rustplus.generalSettings.battlemetricsTrackerNameChanges =
-            instance.generalSettings.battlemetricsTrackerNameChanges;
-
-        client.log(client.intlGet(null, 'infoCap'), client.intlGet(null, 'buttonValueChange', {
-            id: `${verifyId}`,
-            value: `${instance.generalSettings.battlemetricsTrackerNameChanges}`
-        }));
-
-        await client.interactionUpdate(interaction, {
-            components: DiscordButtons.getSubscribeToChangesBattlemetricsButtons(guildId)
-        });
-    }
-    else if (interaction.customId === 'BattlemetricsGlobalNameChanges') {
-        instance.generalSettings.battlemetricsGlobalNameChanges =
-            !instance.generalSettings.battlemetricsGlobalNameChanges;
-        client.setInstance(guildId, instance);
-
-        if (rustplus) rustplus.generalSettings.battlemetricsGlobalNameChanges =
-            instance.generalSettings.battlemetricsGlobalNameChanges;
-
-        client.log(client.intlGet(null, 'infoCap'), client.intlGet(null, 'buttonValueChange', {
-            id: `${verifyId}`,
-            value: `${instance.generalSettings.battlemetricsGlobalNameChanges}`
-        }));
-
-        await client.interactionUpdate(interaction, {
-            components: DiscordButtons.getSubscribeToChangesBattlemetricsButtons(guildId)
-        });
-    }
-    else if (interaction.customId === 'BattlemetricsGlobalLogin') {
-        instance.generalSettings.battlemetricsGlobalLogin =
-            !instance.generalSettings.battlemetricsGlobalLogin;
-        client.setInstance(guildId, instance);
-
-        if (rustplus) rustplus.generalSettings.battlemetricsGlobalLogin =
-            instance.generalSettings.battlemetricsGlobalLogin;
-
-        client.log(client.intlGet(null, 'infoCap'), client.intlGet(null, 'buttonValueChange', {
-            id: `${verifyId}`,
-            value: `${instance.generalSettings.battlemetricsGlobalLogin}`
-        }));
-
-        await client.interactionUpdate(interaction, {
-            components: DiscordButtons.getSubscribeToChangesBattlemetricsButtons(guildId)
-        });
-    }
-    else if (interaction.customId === 'BattlemetricsGlobalLogout') {
-        instance.generalSettings.battlemetricsGlobalLogout =
-            !instance.generalSettings.battlemetricsGlobalLogout;
-        client.setInstance(guildId, instance);
-
-        if (rustplus) rustplus.generalSettings.battlemetricsGlobalLogout =
-            instance.generalSettings.battlemetricsGlobalLogout;
-
-        client.log(client.intlGet(null, 'infoCap'), client.intlGet(null, 'buttonValueChange', {
-            id: `${verifyId}`,
-            value: `${instance.generalSettings.battlemetricsGlobalLogout}`
-        }));
-
-        await client.interactionUpdate(interaction, {
-            components: DiscordButtons.getSubscribeToChangesBattlemetricsButtons(guildId)
-        });
-    }
     else if (interaction.customId.startsWith('ServerConnect')) {
         const ids = JSON.parse(interaction.customId.replace('ServerConnect', ''));
         const server = instance.serverList[ids.serverId];
@@ -456,18 +334,6 @@ module.exports = async (client, interaction) => {
         await DiscordMessages.sendServerMessage(guildId, ids.serverId, null, interaction);
 
         newRustplus.isNewConnection = true;
-    }
-    else if (interaction.customId.startsWith('ServerEdit')) {
-        const ids = JSON.parse(interaction.customId.replace('ServerEdit', ''));
-        const server = instance.serverList[ids.serverId];
-
-        if (!server) {
-            await interaction.message.delete();
-            return;
-        }
-
-        const modal = DiscordModals.getServerEditModal(guildId, ids.serverId);
-        await interaction.showModal(modal);
     }
     else if (interaction.customId.startsWith('DeleteUnreachableDevices')) {
         const ids = JSON.parse(interaction.customId.replace('DeleteUnreachableDevices', ''));
@@ -525,36 +391,6 @@ module.exports = async (client, interaction) => {
 
         const modal = DiscordModals.getCustomTimersEditModal(guildId, ids.serverId);
         await interaction.showModal(modal);
-    }
-    else if (interaction.customId.startsWith('CreateTracker')) {
-        const ids = JSON.parse(interaction.customId.replace('CreateTracker', ''));
-        const server = instance.serverList[ids.serverId];
-
-        if (!server) {
-            await interaction.message.delete();
-            return;
-        }
-
-        interaction.deferUpdate();
-
-        /* Find an available tracker id */
-        const trackerId = client.findAvailableTrackerId(guildId);
-
-        instance.trackers[trackerId] = {
-            name: 'Tracker',
-            serverId: ids.serverId,
-            battlemetricsId: server.battlemetricsId,
-            title: server.title,
-            img: server.img,
-            clanTag: '',
-            everyone: false,
-            inGame: true,
-            players: [],
-            messageId: null
-        }
-        client.setInstance(guildId, instance);
-
-        await DiscordMessages.sendTrackerMessage(guildId, trackerId);
     }
     else if (interaction.customId.startsWith('CreateGroup')) {
         const ids = JSON.parse(interaction.customId.replace('CreateGroup', ''));
@@ -1044,114 +880,6 @@ module.exports = async (client, interaction) => {
 
         const modal = DiscordModals.getGroupRemoveSwitchModal(guildId, ids.serverId, ids.groupId);
         await interaction.showModal(modal);
-    }
-    else if (interaction.customId.startsWith('TrackerEveryone')) {
-        const ids = JSON.parse(interaction.customId.replace('TrackerEveryone', ''));
-        const tracker = instance.trackers[ids.trackerId];
-
-        if (!tracker) {
-            await interaction.message.delete();
-            return;
-        }
-
-        tracker.everyone = !tracker.everyone;
-        client.setInstance(guildId, instance);
-
-        client.log(client.intlGet(null, 'infoCap'), client.intlGet(null, 'buttonValueChange', {
-            id: `${verifyId}`,
-            value: `${tracker.everyone}`
-        }));
-
-        await DiscordMessages.sendTrackerMessage(guildId, ids.trackerId, interaction);
-    }
-    else if (interaction.customId.startsWith('TrackerUpdate')) {
-        const ids = JSON.parse(interaction.customId.replace('TrackerUpdate', ''));
-        const tracker = instance.trackers[ids.trackerId];
-
-        if (!tracker) {
-            await interaction.message.delete();
-            return;
-        }
-
-        // TODO! Remove name change icon from status
-
-        await DiscordMessages.sendTrackerMessage(guildId, ids.trackerId, interaction);
-    }
-    else if (interaction.customId.startsWith('TrackerEdit')) {
-        const ids = JSON.parse(interaction.customId.replace('TrackerEdit', ''));
-        const tracker = instance.trackers[ids.trackerId];
-
-        if (!tracker) {
-            await interaction.message.delete();
-            return;
-        }
-
-        const modal = DiscordModals.getTrackerEditModal(guildId, ids.trackerId);
-        await interaction.showModal(modal);
-    }
-    else if (interaction.customId.startsWith('TrackerDelete')) {
-        const ids = JSON.parse(interaction.customId.replace('TrackerDelete', ''));
-        const tracker = instance.trackers[ids.trackerId];
-
-        if (Config.discord.needAdminPrivileges && !client.isAdministrator(interaction)) {
-            interaction.deferUpdate();
-            return;
-        }
-
-        if (!tracker) {
-            await interaction.message.delete();
-            return;
-        }
-
-        await DiscordTools.deleteMessageById(guildId, instance.channelId.trackers,
-            tracker.messageId);
-
-        delete instance.trackers[ids.trackerId];
-        client.setInstance(guildId, instance);
-    }
-    else if (interaction.customId.startsWith('TrackerAddPlayer')) {
-        const ids = JSON.parse(interaction.customId.replace('TrackerAddPlayer', ''));
-        const tracker = instance.trackers[ids.trackerId];
-
-        if (!tracker) {
-            await interaction.message.delete();
-            return;
-        }
-
-        const modal = DiscordModals.getTrackerAddPlayerModal(guildId, ids.trackerId);
-        await interaction.showModal(modal);
-    }
-    else if (interaction.customId.startsWith('TrackerRemovePlayer')) {
-        const ids = JSON.parse(interaction.customId.replace('TrackerRemovePlayer', ''));
-        const tracker = instance.trackers[ids.trackerId];
-
-        if (!tracker) {
-            await interaction.message.delete();
-            return;
-        }
-
-        const modal = DiscordModals.getTrackerRemovePlayerModal(guildId, ids.trackerId);
-        await interaction.showModal(modal);
-    }
-    else if (interaction.customId.startsWith('TrackerInGame')) {
-        const ids = JSON.parse(interaction.customId.replace('TrackerInGame', ''));
-        const tracker = instance.trackers[ids.trackerId];
-
-        if (!tracker) {
-            await interaction.message.delete();
-            return;
-        }
-
-        tracker.inGame = !tracker.inGame;
-        client.setInstance(guildId, instance);
-
-
-        client.log(client.intlGet(null, 'infoCap'), client.intlGet(null, 'buttonValueChange', {
-            id: `${verifyId}`,
-            value: `${tracker.inGame}`
-        }));
-
-        await DiscordMessages.sendTrackerMessage(guildId, ids.trackerId, interaction);
     }
 
     client.log(client.intlGet(null, 'infoCap'), client.intlGet(null, 'userButtonInteractionSuccess', {

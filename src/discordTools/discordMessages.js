@@ -73,24 +73,6 @@ module.exports = {
         }
     },
 
-    sendTrackerMessage: async function (guildId, trackerId, interaction = null) {
-        const instance = Client.client.getInstance(guildId);
-        const tracker = instance.trackers[trackerId];
-
-        const content = {
-            embeds: [DiscordEmbeds.getTrackerEmbed(guildId, trackerId)],
-            components: DiscordButtons.getTrackerButtons(guildId, trackerId)
-        }
-
-        const message = await module.exports.sendMessage(guildId, content, tracker.messageId,
-            instance.channelId.trackers, interaction);
-
-        if (!interaction) {
-            instance.trackers[trackerId].messageId = message.id;
-            Client.client.setInstance(guildId, instance);
-        }
-    },
-
     sendSmartSwitchMessage: async function (guildId, serverId, entityId, interaction = null) {
         const instance = Client.client.getInstance(guildId);
         const entity = instance.serverList[serverId].switches[entityId];
@@ -469,22 +451,6 @@ module.exports = {
         }
     },
 
-    sendUpdateBattlemetricsOnlinePlayersInformationMessage: async function (rustplus, battlemetricsId) {
-        const instance = Client.client.getInstance(rustplus.guildId);
-
-        const content = {
-            embeds: [DiscordEmbeds.getUpdateBattlemetricsOnlinePlayersInformationEmbed(rustplus, battlemetricsId)]
-        }
-
-        const message = await module.exports.sendMessage(rustplus.guildId, content,
-            instance.informationMessageId.battlemetricsPlayers, instance.channelId.information);
-
-        if (message.id !== instance.informationMessageId.battlemetricsPlayers) {
-            instance.informationMessageId.battlemetricsPlayers = message.id;
-            Client.client.setInstance(rustplus.guildId, instance);
-        }
-    },
-
     sendDiscordCommandResponseMessage: async function (rustplus, client, message, response) {
         const content = {
             embeds: [DiscordEmbeds.getDiscordCommandResponseEmbed(rustplus, response)]
@@ -542,15 +508,6 @@ module.exports = {
         await Client.client.interactionEditReply(interaction, content);
     },
 
-    sendVoiceMessage: async function (interaction, state) {
-        const content = {
-            embeds: [DiscordEmbeds.getVoiceEmbed(interaction.guildId, state)],
-            ephemeral: true
-        }
-
-        await Client.client.interactionEditReply(interaction, content);
-    },
-
     sendCraftMessage: async function (interaction, craftDetails, quantity) {
         const content = {
             embeds: [DiscordEmbeds.getCraftEmbed(interaction.guildId, craftDetails, quantity)],
@@ -576,20 +533,6 @@ module.exports = {
         }
 
         await Client.client.interactionEditReply(interaction, content);
-    },
-
-    sendBattlemetricsEventMessage: async function (guildId, battlemetricsId, title, description, fields = null, everyone = false) {
-        const instance = Client.client.getInstance(guildId);
-
-        const content = {
-            embeds: [DiscordEmbeds.getBattlemetricsEventEmbed(guildId, battlemetricsId, title, description, fields)]
-        }
-
-        if (everyone) {
-            content.content = '@everyone';
-        }
-
-        await module.exports.sendMessage(guildId, content, null, instance.channelId.activity);
     },
 
     sendItemMessage: async function (interaction, itemName, itemId, type) {

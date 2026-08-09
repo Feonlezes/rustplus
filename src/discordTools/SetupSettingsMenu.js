@@ -78,17 +78,6 @@ async function setupGeneralSettings(client, guildId, channel) {
     await client.messageSend(channel, {
         embeds: [DiscordEmbeds.getEmbed({
             color: Constants.COLOR_SETTINGS,
-            title: client.intlGet(guildId, 'commandsVoiceGenderDesc'),
-            thumbnail: `attachment://settings_logo.png`
-        })],
-        components: [DiscordSelectMenus.getVoiceGenderSelectMenu(guildId, instance.generalSettings.voiceGender)],
-        files: [new Discord.AttachmentBuilder(
-            Path.join(__dirname, '..', 'resources/images/settings_logo.png'))]
-    });
-
-    await client.messageSend(channel, {
-        embeds: [DiscordEmbeds.getEmbed({
-            color: Constants.COLOR_SETTINGS,
             title: client.intlGet(guildId, 'selectInGamePrefixSetting'),
             thumbnail: `attachment://settings_logo.png`
         })],
@@ -244,29 +233,6 @@ async function setupGeneralSettings(client, guildId, channel) {
         files: [new Discord.AttachmentBuilder(
             Path.join(__dirname, '..', 'resources/images/settings_logo.png'))]
     });
-
-    await client.messageSend(channel, {
-        embeds: [DiscordEmbeds.getEmbed({
-            color: Constants.COLOR_SETTINGS,
-            title: client.intlGet(guildId, 'displayInformationBattlemetricsAllOnlinePlayers'),
-            thumbnail: `attachment://settings_logo.png`
-        })],
-        components: [DiscordButtons.getDisplayInformationBattlemetricsAllOnlinePlayersButton(guildId,
-            instance.generalSettings.displayInformationBattlemetricsAllOnlinePlayers)],
-        files: [new Discord.AttachmentBuilder(
-            Path.join(__dirname, '..', 'resources/images/settings_logo.png'))]
-    });
-
-    await client.messageSend(channel, {
-        embeds: [DiscordEmbeds.getEmbed({
-            color: Constants.COLOR_SETTINGS,
-            title: client.intlGet(guildId, 'subscribeToChangesBattlemetrics'),
-            thumbnail: `attachment://settings_logo.png`
-        })],
-        components: DiscordButtons.getSubscribeToChangesBattlemetricsButtons(guildId),
-        files: [new Discord.AttachmentBuilder(
-            Path.join(__dirname, '..', 'resources/images/settings_logo.png'))]
-    });
 }
 
 async function setupNotificationSettings(client, guildId, channel) {
@@ -289,8 +255,7 @@ async function setupNotificationSettings(client, guildId, channel) {
                 DiscordButtons.getNotificationButtons(
                     guildId, setting,
                     instance.notificationSettings[setting].discord,
-                    instance.notificationSettings[setting].inGame,
-                    instance.notificationSettings[setting].voice)],
+                    instance.notificationSettings[setting].inGame)],
             files: [
                 new Discord.AttachmentBuilder(
                     Path.join(__dirname, '..',

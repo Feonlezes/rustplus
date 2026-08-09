@@ -8,10 +8,6 @@
 <a href="https://ko-fi.com/alexemanuelol"><img src="https://img.shields.io/badge/Donate%20a%20Coffee-alexemanuelol-yellow?style=flat&logo=buy-me-a-coffee" alt="donate on ko-fi"/></a>
 
 <p align="center">
-<a href="https://crowdin.com/project/rustplusplus"><img src="https://badges.crowdin.net/rustplusplus/localized.svg" alt="crowdin"/></a>
-</p>
-
-<p align="center">
     <a href="https://discord.gg/vcrKbKVAbc">
         <img src="./join_discord.png" width="250">
     </a>
@@ -40,7 +36,6 @@ Discord-бот на NodeJS, который через библиотеку [rust
 * [Мониторы хранилищ](docs/smart_devices.md#storage-monitors) для отслеживания upkeep шкафа или содержимого ящика и торгового автомата.
 * [Канал information](docs/discord_text_channels.md#information-channel) со сведениями о сервере, текущих событиях и состоянии команды.
 * Переписка с сопартийцами [из Discord в игру](docs/discord_text_channels.md#teamchat-channel) и обратно.
-* Слежение за другими командами через [трекеры Battlemetrics](docs/discord_text_channels.md#trackers-channel).
 * Много [удобных команд](docs/commands.md) для Discord и для игры.
 * [Веб-панель](docs/web_panel.md): запуск и остановка бота кнопкой, логи в браузере, настройка токена Discord, привязка сервера Rust без входа в игру, вход по паролю или через Steam.
 * [Полный список возможностей](docs/full_list_features.md).

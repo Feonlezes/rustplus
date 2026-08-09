@@ -53,10 +53,7 @@ module.exports = {
 				.setDescription(client.intlGet(guildId, 'commandsResetAlarmsDesc')))
 			.addSubcommand(subcommand => subcommand
 				.setName('storagemonitors')
-				.setDescription(client.intlGet(guildId, 'commandsResetStorageMonitorsDesc')))
-			.addSubcommand(subcommand => subcommand
-				.setName('trackers')
-				.setDescription(client.intlGet(guildId, 'commandsResetTrackersDesc')));
+				.setDescription(client.intlGet(guildId, 'commandsResetStorageMonitorsDesc')));
 	},
 
 	async execute(client, interaction) {
@@ -112,8 +109,6 @@ module.exports = {
 					await require('../discordTools/SetupAlarms')(client, rustplus);
 					await require('../discordTools/SetupStorageMonitors')(client, rustplus);
 				}
-
-				await require('../discordTools/SetupTrackers')(client, guild);
 
 				await PermissionHandler.resetPermissionsAllChannels(client, guild);
 
@@ -239,26 +234,6 @@ module.exports = {
 				client.log(client.intlGet(null, 'infoCap'), client.intlGet(null, 'slashCommandValueChange', {
 					id: `${verifyId}`,
 					value: `storagemonitors`
-				}));
-			} break;
-
-			case 'trackers': {
-				const perms = PermissionHandler.getPermissionsRemoved(client, guild);
-				try {
-					const category = await DiscordTools.getCategoryById(guild.id, instance.channelId.category);
-					await category.permissionOverwrites.set(perms);
-				}
-				catch (e) {
-					/* Ignore */
-				}
-
-				await require('../discordTools/SetupTrackers')(client, guild);
-
-				await PermissionHandler.resetPermissionsAllChannels(client, guild);
-
-				client.log(client.intlGet(null, 'infoCap'), client.intlGet(null, 'slashCommandValueChange', {
-					id: `${verifyId}`,
-					value: `trackers`
 				}));
 			} break;
 

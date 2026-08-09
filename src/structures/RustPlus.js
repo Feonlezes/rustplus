@@ -28,7 +28,6 @@ const Constants = require('../util/constants.js');
 const Decay = require('../util/decay.js');
 const DiscordEmbeds = require('../discordTools/discordEmbeds');
 const DiscordMessages = require('../discordTools/discordMessages.js');
-const DiscordVoice = require('../discordTools/discordVoice.js');
 const DiscordTools = require('../discordTools/discordTools.js');
 const InGameChatHandler = require('../handlers/inGameChatHandler.js');
 const InstanceUtils = require('../util/instanceUtils.js');
@@ -285,9 +284,6 @@ class RustPlus extends RustPlusLib {
         }
         if (!firstPoll && setting.inGame) {
             await this.sendInGameMessage(`${text}`);
-        }
-        if (!firstPoll && setting.voice) {
-            await DiscordVoice.sendDiscordVoiceMessage(this.guildId, text);
         }
         this.log(Client.client.intlGet(null, 'eventCap'), text);
     }
@@ -1960,93 +1956,6 @@ class RustPlus extends RustPlusLib {
 
         return string !== '' ? `${amount}${string.slice(0, -2)}.` :
             `${amount}${Client.client.intlGet(this.guildId, 'noOneIsOnline')}`;
-    }
-
-    getCommandPlayer(command) {
-        const instance = Client.client.getInstance(this.guildId);
-        const battlemetricsId = instance.serverList[this.serverId].battlemetricsId;
-        const prefix = this.generalSettings.prefix;
-        const commandPlayer = `${prefix}${Client.client.intlGet(this.guildId, 'commandSyntaxPlayer')}`;
-        const commandPlayerEn = `${prefix}${Client.client.intlGet('en', 'commandSyntaxPlayer')}`;
-        const commandPlayers = `${prefix}${Client.client.intlGet(this.guildId, 'commandSyntaxPlayers')}`;
-        const commandPlayersEn = `${prefix}${Client.client.intlGet('en', 'commandSyntaxPlayers')}`;
-
-        const bmInstance = Client.client.battlemetricsInstances[battlemetricsId];
-
-        if (!bmInstance || !bmInstance.lastUpdateSuccessful) {
-            return Client.client.intlGet(this.guildId, 'battlemetricsInstanceCouldNotBeFound', {
-                id: battlemetricsId
-            });
-        }
-
-        let foundPlayers = [];
-        if (command.toLowerCase() === `${commandPlayers}` || command.toLowerCase() === `${commandPlayersEn}`) {
-            foundPlayers = bmInstance.getOnlinePlayerIdsOrderedByTime();
-            if (foundPlayers.length === 0) {
-                return Client.client.intlGet(this.guildId, 'couldNotFindAnyPlayers');
-            }
-        }
-        else if (command.toLowerCase().startsWith(`${commandPlayer} `) ||
-            command.toLowerCase().startsWith(`${commandPlayerEn} `)) {
-
-            let name = null;
-            if (command.toLowerCase().startsWith(`${commandPlayer}`)) {
-                name = command.slice(`${commandPlayer} `.length).trim();
-            }
-            else {
-                name = command.slice(`${commandPlayerEn} `.length).trim();
-            }
-
-            for (const playerId of bmInstance.getOnlinePlayerIdsOrderedByTime()) {
-                if (bmInstance.players[playerId]['name'].includes(name)) foundPlayers.push(playerId);
-            }
-
-            if (foundPlayers.length === 0) {
-                return Client.client.intlGet(this.guildId, 'couldNotFindPlayer', {
-                    name: name
-                });
-            }
-        }
-        else {
-            return null;
-        }
-
-        const trademark = this.generalSettings.trademark;
-        const trademarkString = (trademark === 'NOT SHOWING') ? '' : `${trademark} | `;
-        const messageMaxLength = Constants.MAX_LENGTH_TEAM_MESSAGE - trademarkString.length;
-        const leftLength = `...xxx ${Client.client.intlGet(this.guildId, 'more')}.`.length;
-
-        let string = '';
-        let playerIndex = 0;
-        for (const playerId of foundPlayers) {
-            const time = bmInstance.getOnlineTime(playerId);
-            const playerString = `${bmInstance.players[playerId]['name']} [${time[1]}], `;
-
-            if ((string.length + playerString.length + leftLength) < messageMaxLength) {
-                string += playerString;
-            }
-            else if ((string.length + playerString.length + leftLength) > messageMaxLength) {
-                break;
-            }
-
-            playerIndex += 1;
-        }
-
-        if (string !== '') {
-            string = string.slice(0, -2);
-
-            if (playerIndex < foundPlayers.length) {
-                return Client.client.intlGet(this.guildId, 'morePlayers', {
-                    players: string,
-                    number: foundPlayers.length - playerIndex
-                });
-            }
-            else {
-                return `${string}.`;
-            }
-        }
-
-        return null;
     }
 
     getCommandPop(isInfoChannel = false) {

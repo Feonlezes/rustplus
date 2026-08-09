@@ -33,30 +33,6 @@ module.exports = {
         return modal;
     },
 
-    getServerEditModal(guildId, serverId) {
-        const instance = Client.client.getInstance(guildId);
-        const server = instance.serverList[serverId];
-        const identifier = JSON.stringify({ "serverId": serverId });
-
-        const modal = module.exports.getModal({
-            customId: `ServerEdit${identifier}`,
-            title: Client.client.intlGet(guildId, 'editing')
-        });
-
-        modal.addComponents(
-            new Discord.ActionRowBuilder().addComponents(TextInput.getTextInput({
-                customId: 'ServerBattlemetricsId',
-                label: Client.client.intlGet(guildId, 'battlemetricsId'),
-                value: server.battlemetricsId === null ? '' : server.battlemetricsId,
-                style: Discord.TextInputStyle.Short,
-                required: false,
-                minLength: 0
-            }))
-        );
-
-        return modal;
-    },
-
     getCustomTimersEditModal(guildId, serverId) {
         const instance = Client.client.getInstance(guildId);
         const server = instance.serverList[serverId];
@@ -258,90 +234,5 @@ module.exports = {
         );
 
         return modal;
-    },
-
-    getTrackerEditModal(guildId, trackerId) {
-        const instance = Client.client.getInstance(guildId);
-        const tracker = instance.trackers[trackerId];
-        const identifier = JSON.stringify({ "trackerId": trackerId });
-
-        const modal = module.exports.getModal({
-            customId: `TrackerEdit${identifier}`,
-            title: Client.client.intlGet(guildId, 'editingOf', {
-                entity: tracker.name.length > 18 ? `${tracker.name.slice(0, 18)}..` : tracker.name
-            })
-        });
-
-        modal.addComponents(
-            new Discord.ActionRowBuilder().addComponents(TextInput.getTextInput({
-                customId: 'TrackerName',
-                label: Client.client.intlGet(guildId, 'name'),
-                value: tracker.name,
-                style: Discord.TextInputStyle.Short
-            })),
-            new Discord.ActionRowBuilder().addComponents(TextInput.getTextInput({
-                customId: 'TrackerBattlemetricsId',
-                label: Client.client.intlGet(guildId, 'battlemetricsId'),
-                value: tracker.battlemetricsId,
-                style: Discord.TextInputStyle.Short
-            })),
-            new Discord.ActionRowBuilder().addComponents(TextInput.getTextInput({
-                customId: 'TrackerClanTag',
-                label: Client.client.intlGet(guildId, 'clanTag'),
-                value: tracker.clanTag,
-                style: Discord.TextInputStyle.Short,
-                required: false,
-                minLength: 0
-            }))
-        );
-
-        return modal;
-    },
-
-    getTrackerAddPlayerModal(guildId, trackerId) {
-        const instance = Client.client.getInstance(guildId);
-        const tracker = instance.trackers[trackerId];
-        const identifier = JSON.stringify({ "trackerId": trackerId });
-
-        const modal = module.exports.getModal({
-            customId: `TrackerAddPlayer${identifier}`,
-            title: Client.client.intlGet(guildId, 'trackerAddPlayerDesc', { tracker: tracker.name })
-        });
-
-
-        modal.addComponents(
-            new Discord.ActionRowBuilder().addComponents(TextInput.getTextInput({
-                customId: 'TrackerAddPlayerId',
-                label: `${Client.client.intlGet(guildId, 'steamId')} / ` +
-                    `${Client.client.intlGet(guildId, 'battlemetricsId')}`,
-                value: '',
-                style: Discord.TextInputStyle.Short
-            }))
-        );
-
-        return modal;
-    },
-
-    getTrackerRemovePlayerModal(guildId, trackerId) {
-        const instance = Client.client.getInstance(guildId);
-        const tracker = instance.trackers[trackerId];
-        const identifier = JSON.stringify({ "trackerId": trackerId });
-
-        const modal = module.exports.getModal({
-            customId: `TrackerRemovePlayer${identifier}`,
-            title: Client.client.intlGet(guildId, 'trackerRemovePlayerDesc', { tracker: tracker.name })
-        });
-
-        modal.addComponents(
-            new Discord.ActionRowBuilder().addComponents(TextInput.getTextInput({
-                customId: 'TrackerRemovePlayerId',
-                label: `${Client.client.intlGet(guildId, 'steamId')} / ` +
-                    `${Client.client.intlGet(guildId, 'battlemetricsId')}`,
-                value: '',
-                style: Discord.TextInputStyle.Short
-            }))
-        );
-
-        return modal;
-    },
+    }
 }

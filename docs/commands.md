@@ -27,7 +27,6 @@
 | [**/leader**](commands.md#leader)                 | Передать лидерство сопартийцу или забрать его.                      |
 | [**/map**](commands.md#map)                       | Карта сервера, к которому бот подключён.                            |
 | [**/market**](commands.md#market)                 | Операции для игровых торговых автоматов.                            |
-| [**/players**](commands.md#players)               | Информация об игроках по данным Battlemetrics.                      |
 | [**/recycle**](commands.md#recycle)               | Что получится при переработке предмета.                             |
 | [**/research**](commands.md#research)             | Стоимость исследования предмета.                                    |
 | [**/reset**](commands.md#reset)                   | Сброс каналов Discord.                                              |
@@ -37,7 +36,6 @@
 | [**/switch**](commands.md#switch)                 | Операции для Умных переключателей.                                  |
 | [**/upkeep**](commands.md#upkeep)                 | Стоимость upkeep предмета.                                          |
 | [**/uptime**](commands.md#uptime)                 | Аптайм бота и сервера.                                              |
-| [**/voice**](commands.md#voice)                   | Операции с голосовым каналом.                                       |
 
 
 ## **/alarm**
@@ -225,27 +223,6 @@
 ![Discord Slash Command market Image](images/slash_commands/market.png)
 
 
-## **/players**
-
-> **Информация об игроках по данным Battlemetrics.** Подкоманда `name` без опции `name` покажет всех
-> игроков в зависимости от опции `status`. Подкоманда `playerid` даёт более подробную информацию по
-> одному игроку.
-
-| Подкоманда | Опции             | Описание                                                       | Обязательно |
-| ---------- | ----------------- | -------------------------------------------------------------- | ----------- |
-| `name`     | &nbsp;            | Искать игрока на Battlemetrics по нику.                        | &nbsp;      |
-| &nbsp;     | `status`          | Искать игроков, которые онлайн/офлайн/любых.                   | `True`      |
-| &nbsp;     | `name`            | Ник игрока.                                                    | `False`     |
-| &nbsp;     | `battlemetricsid` | Battlemetrics ID сервера (по умолчанию - подключённый сервер). | `False`     |
-| `playerid` | &nbsp;            | Искать игрока на Battlemetrics по id.                          | &nbsp;      |
-| &nbsp;     | `playerid`        | ID игрока.                                                     | `True`      |
-| &nbsp;     | `battlemetricsid` | Battlemetrics ID сервера (по умолчанию - подключённый сервер). | `False`     |
-
-![Discord Slash Command players Image](images/slash_commands/players.png)
-![Discord Slash Command players all players Image](images/slash_commands/players_all_players.png)
-![Discord Slash Command players specific user Image](images/slash_commands/players_specific_user.png)
-
-
 ## **/recycle**
 
 > **Что получится при переработке предмета.**
@@ -285,7 +262,6 @@
 | `switches`        | &nbsp; | Сбросить каналы switches и switchgroups. | &nbsp;      |
 | `alarms`          | &nbsp; | Сбросить канал alarms.                   | &nbsp;      |
 | `storagemonitors` | &nbsp; | Сбросить канал storagemonitors.          | &nbsp;      |
-| `trackers`        | &nbsp; | Сбросить канал trackers.                 | &nbsp;      |
 
 ![Discord Slash Command reset Image](images/slash_commands/reset.png)
 
@@ -365,17 +341,6 @@
 
 ![Discord Slash Command uptime Image](images/slash_commands/uptime.png)
 
-## **/voice**
-
-> **Операции с голосовым каналом.**
-
-| Подкоманда | Опции  | Описание                          | Обязательно |
-| ---------- | ------ | --------------------------------- | ----------- |
-| `join`     | &nbsp; | Бот заходит в голосовой канал.    | &nbsp;      |
-| `leave`    | &nbsp; | Бот выходит из голосового канала. | &nbsp;      |
-
-![Discord Slash Command uptime Image](images/slash_commands/voice.png)
-
 
 <a name="in-game-commands"></a>
 # Игровые команды
@@ -405,7 +370,6 @@
 | [**note/notes**](commands.md#notenotes)                         | Заметки о важном.                                                                                                      |
 | [**offline**](commands.md#offline)                              | Кто из команды офлайн.                                                                                                 |
 | [**online**](commands.md#online)                                | Кто из команды онлайн.                                                                                                 |
-| [**player/players**](commands.md#playerplayers)                 | Ники и время в игре тех, кто сейчас на сервере (по данным Battlemetrics).                                              |
 | [**pop**](commands.md#pop)                                      | Население сервера, размер очереди и максимум.                                                                          |
 | [**prox**](commands.md#prox)                                    | Расстояние до трёх ближайших сопартийцев.                                                                              |
 | [**recycle**](commands.md#recycle-ingame)                       | Что получится при переработке предмета.                                                                                |
@@ -620,15 +584,6 @@
 <br>Команда: `!online`
 
 ![In-Game Command online Image](images/ingame_commands/online_ingame.png)
-
-
-## **player/players**
-
-> **Ники и время в игре тех, кто сейчас на сервере (по данным Battlemetrics).** Всех, кто сейчас
-> онлайн, покажет `!players`. Информацию по конкретному игроку - `!player <ник или часть ника>`.
-
-![In-Game Command players Image](images/ingame_commands/players_ingame.png)
-![In-Game Command player Image](images/ingame_commands/player_ingame.png)
 
 
 ## **pop**

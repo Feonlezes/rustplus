@@ -21,7 +21,6 @@
 const Discord = require('discord.js');
 const Path = require('path');
 
-const BattlemetricsHandler = require('../handlers/battlemetricsHandler.js');
 const Config = require('../../config');
 
 module.exports = {
@@ -72,10 +71,6 @@ module.exports = {
             await client.syncCredentialsWithUsers(guild);
             await client.setupGuild(guild);
         }
-
-        await client.updateBattlemetricsInstances();
-        BattlemetricsHandler.handler(client, true);
-        client.battlemetricsIntervalId = setInterval(BattlemetricsHandler.handler, 60000, client, false);
 
         client.createRustplusInstancesFromConfig();
     },

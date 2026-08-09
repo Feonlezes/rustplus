@@ -178,8 +178,7 @@ function validate(values) {
             appPort: appPort,
             steamId: steamId,
             playerToken: playerToken,
-            /* Without a title the bot has nothing to look the server up on Battlemetrics
-               with, and the server message in Discord would be nameless. */
+            /* Without a title the server message in Discord would be nameless. */
             title: title === '' ? `${serverIp}:${appPortRaw}` : title,
             description: description,
             img: img === '' ? Constants.DEFAULT_SERVER_IMG : img.replace(/ /g, '%20'),
@@ -225,10 +224,6 @@ function writePairing(guildId, values, originalServerId) {
         /* The bot posts a fresh server message on startup, so any id from a previous run
            points at a message that is about to be cleared. */
         messageId: null,
-        /* Left unset on purpose: the bot resolves it from the title on startup
-           (DiscordBot.updateBattlemetricsInstances). */
-        battlemetricsId: previous ? previous.battlemetricsId : null,
-        connect: previous ? previous.connect : null,
         cargoShipEgressTimeMs: previous ? previous.cargoShipEgressTimeMs :
             Constants.DEFAULT_CARGO_SHIP_EGRESS_TIME_MS,
         oilRigLockedCrateUnlockTimeMs: previous ? previous.oilRigLockedCrateUnlockTimeMs :
